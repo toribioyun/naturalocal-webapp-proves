@@ -118,6 +118,24 @@ const Servidor = (() => {
   };
 })();
 
+/* Dades de la ruta: dades/data.json (el Montgrí, 17077) o, amb ?ruta=ID, dades/ruta-ID.json (proves de D-207). */
+const fitxerRuta = () => {
+  const id = (new URLSearchParams(location.search).get('ruta') || '').replace(/\D/g, '');
+  return id ? `dades/ruta-${id}.json` : 'dades/data.json';
+};
+
+/* D-207 (02/12/2026): només es poden publicar fotos a les rutes automatitzades que no són de clients.
+   La llista la genera ../fotos-visitants/eines/genera_rutes_admeses.py (la mateixa que fa servir el servidor).
+   Llista d'admeses: si no es pot llegir o la ruta no hi és, no es publica (la foto només va al record del mòbil). */
+async function rutaAdmesa(id, rutaServidor) {
+  try {
+    const j = await (await fetch('dades/rutes-admeses.json', { cache: 'no-cache' })).json();
+    // Les rutes de prova de la llista (?rutaServidor=prova-juanjo) no són cap ruta de la web: s'hi pot publicar per provar-ho.
+    if (rutaServidor && rutaServidor !== String(id) && Array.isArray(j.proves) && j.proves.includes(rutaServidor)) return true;
+    return Array.isArray(j.admeses) && j.admeses.includes(String(id));
+  } catch { return false; }
+}
+
 /* Magatzem local (IndexedDB), només les fotos pròpies. Estats: meva (no publicada) · enviada (al servidor: servidorId, servidorEstat). */
 const Fotos = (() => {
   let db;

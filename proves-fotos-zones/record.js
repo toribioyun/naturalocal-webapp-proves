@@ -258,14 +258,15 @@ addEventListener('resize', encaixa);
 async function inicia() {
   encaixa();
   estat('Preparant el record…');
-  const d = await (await fetch('dades/data.json')).json();
+  const d = await (await fetch(fitxerRuta())).json();
   ruta = d.route; track = ruta.track;
   acum = [0]; for (let i = 1; i < track.length; i++) acum.push(acum[i - 1] + dist(track[i - 1], track[i]));
   total = acum[acum.length - 1];
   const zones = zonesDeRuta(track, d.pois);
 
-  // Les teves fotos d'aquesta ruta, en qualsevol estat menys rebutjada, en l'ordre del recorregut
-  const meves = (await Fotos.totes()).filter(f => f.estat !== 'rebutjada' && zones.perId[f.zona]);
+  // Les teves fotos d'aquesta ruta, en qualsevol estat menys rebutjada, en l'ordre del recorregut.
+  // D-207: el record és per a totes les rutes; hi entren també les fotos «record» (rutes on no es pot publicar).
+  const meves = (await Fotos.totes()).filter(f => f.estat !== 'rebutjada' && (!f.ruta || f.ruta === String(ruta.id)) && zones.perId[f.zona]);
   for (const f of meves) {
     const z = zones.perId[f.zona];
     let iMin = 0, dMin = Infinity; track.forEach((p, i) => { const dd = dist(p, z.pos); if (dd < dMin) { dMin = dd; iMin = i; } });

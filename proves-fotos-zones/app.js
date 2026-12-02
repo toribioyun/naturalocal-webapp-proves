@@ -10,6 +10,10 @@ function avis(text, ms = 3200) {
 }
 
 let ruta = null, rutaServ = null;
+// D-207 (02/12/2026): només es publica a les rutes automatitzades que no són de clients (dades/rutes-admeses.json).
+// A la resta, la foto es queda al mòbil (estat «record») i només entra al record: no va mai al servidor.
+let admesa = false;
+const TXT_RECORD = 'Desa-la per al teu record';
 // D-175: publicació directa (model Wikiloc). Només les fitxes que paga un ajuntament passen per revisió:
 // ho decideix el servidor (REVISIO_RUTES) i la resposta de cada pujada diu si ha quedat «pendent».
 let delServidor = [], servidorOk = false;          // fotos publicades de la ruta (de tothom)
@@ -34,12 +38,20 @@ async function comparteix(f) {
 window.comparteix = comparteix;
 
 async function inicia() {
-  const d = await (await fetch('dades/data.json')).json();
+  const d = await (await fetch(fitxerRuta())).json();
   const r = d.route; ruta = r;
   $('titol').textContent = r.name;
   document.title = r.name + ' · fotos de visitants (prototip)';
   zones = zonesDeRuta(r.track, d.pois);
   rutaServ = Servidor.ruta(r.id);
+  admesa = await rutaAdmesa(r.id, rutaServ);
+  document.body.dataset.admesa = admesa ? 'si' : 'no';
+  $('veure-record').href = 'record.html' + location.search;
+  if (!admesa) {
+    $('envia-nota').textContent = "En aquesta ruta les fotos no es publiquen: es queden només al teu mòbil, entren al teu record de la ruta i no les veu ningú més.";
+    $('envia-ara').textContent = TXT_RECORD;
+    $('envia-no').hidden = true;
+  }
 
   mapa = L.map('mapa', { zoomControl: false, attributionControl: true });
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -55,13 +67,13 @@ async function inicia() {
   mapa.on('click', clicMapa);
   if (ultimaPos) posaJo(ultimaPos);
   await pinta();                                 // primer les meves (sense esperar la xarxa)
-  await carregaServidor(); await pinta();
+  if (admesa) { await carregaServidor(); await pinta(); }   // D-207: a les no admeses no es demana res al servidor
 }
 
 /* Una icona de càmera per zona: les publicades de tothom (servidor) + les meves no publicades o pendents.
    Estats de pantalla: aprovada (publicada) · pendent (només la veig jo) · meva (no publicada). */
 async function pinta() {
-  const perZona = {}, meves = await Fotos.totes();
+  const perZona = {}, meves = (await Fotos.totes()).filter(f => !f.ruta || f.ruta === String(ruta.id));
   capaCam.clearLayers();
   const idsServ = new Set(delServidor.map(f => f.id));
   const mevaDe = Object.fromEntries(meves.filter(f => f.servidorId).map(f => [f.servidorId, f]));
@@ -70,6 +82,7 @@ async function pinta() {
   meves.forEach(f => {
     let e = null;
     if (f.estat === 'meva') e = 'meva';
+    else if (f.estat === 'record') e = 'record';
     else if (f.estat === 'enviada' && !idsServ.has(f.servidorId)) {
       if (f.servidorEstat === 'pendent') e = 'pendent';
       else if (!servidorOk) e = 'aprovada';        // sense connexió: la meva publicada, des del mòbil
@@ -100,7 +113,7 @@ function obreCarrusel(z, llista) {
     let u;
     if (f.blob) { u = URL.createObjectURL(f.blob); urls.push(u); }
     else u = Servidor.imatge(f.id, 'gran');
-    return `<div class="car-dia">${f.estat === 'pendent' ? '<span class="car-pend">Pendent de revisió · només la veus tu</span>' : f.estat === 'meva' ? '<span class="car-pend">No publicada · només la veus tu</span>' : ''}<img src="${u}" alt="Foto ${i + 1} de ${llista.length}: ${z.nom}"></div>`;
+    return `<div class="car-dia">${f.estat === 'pendent' ? '<span class="car-pend">Pendent de revisió · només la veus tu</span>' : f.estat === 'meva' ? '<span class="car-pend">No publicada · només la veus tu</span>' : f.estat === 'record' ? '<span class="car-pend">Al teu mòbil, per al teu record · només la veus tu</span>' : ''}<img src="${u}" alt="Foto ${i + 1} de ${llista.length}: ${z.nom}"></div>`;
   }).join('');
   $('carrusel').hidden = false;
   $('car-pista').scrollLeft = 0;
@@ -109,7 +122,7 @@ function obreCarrusel(z, llista) {
 function peuCarrusel() {
   const f = carLlista[carI]; if (!f) return;
   const data = new Date(f.data).toLocaleDateString('ca', { day: 'numeric', month: 'long', year: 'numeric' });
-  $('car-credit').textContent = f.estat === 'meva' ? `La teva foto · ${data}` : `Foto: ${f.autor || 'Visitant'} · CC BY 4.0 · ${data}`;
+  $('car-credit').textContent = f.estat === 'meva' || f.estat === 'record' ? `La teva foto · ${data}` : `Foto: ${f.autor || 'Visitant'} · CC BY 4.0 · ${data}`;
   $('car-num').textContent = `${carI + 1} / ${carLlista.length}`;
   $('car-denuncia').hidden = f.estat !== 'aprovada' || !f.servidor || f.propia;
   // per compartir-la com a fitxer cal tenir-la abans del clic (l'iPhone no espera)
@@ -186,8 +199,8 @@ $('fitxer').onchange = async () => {
   let blob;
   try { blob = await netejaFoto(f); }
   catch { avis('No hem pogut llegir aquesta foto. Prova-ho una altra vegada.'); return; }
-  fotoNova = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), zona: zonaFoto.id,
-               data: new Date().toISOString(), estat: 'meva', blob };
+  fotoNova = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), zona: zonaFoto.id, ruta: String(ruta.id),
+               data: new Date().toISOString(), estat: admesa ? 'meva' : 'record', blob };
   await Fotos.desa(fotoNova);                 // es desa al mòbil: no es perd si no la publica
   const u = URL.createObjectURL(blob); urls.push(u);
   $('envia-img').src = u;
@@ -198,11 +211,16 @@ $('fitxer').onchange = async () => {
 };
 $('envia-no').onclick = () => { $('envia').hidden = true; avis('Desada. En acabar la ruta et preguntarem si la vols publicar.'); };
 $('envia-comp').onclick = () => comparteix(fotoNova);
-$('envia-ara').onclick = () => { $('envia').hidden = true; obrePublica([fotoNova], false); };
+$('envia-ara').onclick = () => {
+  $('envia').hidden = true;
+  if (!admesa) { avis('Desada al teu mòbil. Sortirà al teu record de la ruta i no la veurà ningú més.', 4500); return; }
+  obrePublica([fotoNova], false);
+};
 
 /* ---------- Publicar (una ara, o les de la ruta en acabar) ---------- */
 let perPublicar = [];
 function obrePublica(llista, final) {
+  if (!admesa) return;                           // D-207: aquí no es publica res
   perPublicar = llista;
   $('veure-record').hidden = !final;
   $('pub-revisio').textContent = 'Sortiran a la ruta de seguida, amb el teu nom, i les veurà tothom.';
@@ -247,29 +265,35 @@ $('obre-cond').onclick = e => { e.preventDefault(); obreCondicions(false); };
 $('envia-si').onclick = () => condAcceptades() ? publica() : obreCondicions(true);
 let publicant = false;
 async function publica() {
-  if (publicant) return; publicant = true;
+  if (publicant || !admesa) return; publicant = true;
   const ids = triades(), autor = $('envia-autor').value.trim();
   $('envia-si').disabled = true; $('envia-si').textContent = 'Enviant…';
-  let pub = 0, pend = 0, ko = 0;
+  let pub = 0, pend = 0, ko = 0, noAdm = 0;
   for (const f of perPublicar.filter(f => ids.includes(f.id))) {
     try {
       const r = await Servidor.puja(f, rutaServ, autor, VERSIO_COND);
       await Fotos.desa({ ...f, estat: 'enviada', servidorId: r.id, servidorEstat: r.estat, autor, llicencia: 'CC BY 4.0', enviada: new Date().toISOString() });
       r.estat === 'pendent' ? pend++ : pub++;
-    } catch (e) { ko++; console.warn('Pujada:', e.message); }
+    } catch (e) {
+      // D-207: si el servidor diu que la ruta no admet fotos, la foto es queda per al record (no és un error de connexió)
+      if (e.message === 'ruta no admesa') { noAdm++; await Fotos.desa({ ...f, estat: 'record', ruta: String(ruta.id) }); }
+      else { ko++; console.warn('Pujada:', e.message); }
+    }
   }
   publicant = false; valida();
   $('publica').hidden = true;
   const t = [];
   if (pub) t.push(pub > 1 ? `Publicades ${pub} fotos! Ja surten a la ruta per a tothom.` : 'Publicada! Ja surt a la ruta per a tothom.');
   if (pend) t.push(pend > 1 ? `${pend} fotos sortiran quan les haguem revisades.` : "La foto sortirà quan l'haguem revisada.");
+  if (noAdm) t.push('En aquesta ruta no es poden publicar fotos: ' + (noAdm > 1 ? 'queden' : 'queda') + ' al teu mòbil, per al teu record.');
   if (ko) t.push((ko > 1 ? `${ko} fotos no s'han pogut enviar` : "La foto no s'ha pogut enviar") + ': no hi ha connexió. Queda desada al mòbil; torna-ho a provar en acabar la ruta.');
   avis(t.join(' '), ko ? 7000 : 4000);
   await carregaServidor(); pinta();
 }
 $('acaba').onclick = async () => {
-  const meves = (await Fotos.totes()).filter(f => f.estat === 'meva').sort((a, b) => a.data.localeCompare(b.data));
-  if (!meves.length) { location.href = 'record.html'; return; }      // sense fotos per publicar: directe al record
+  const meves = (await Fotos.totes()).filter(f => f.estat === 'meva' && (!f.ruta || f.ruta === String(ruta.id))).sort((a, b) => a.data.localeCompare(b.data));
+  // sense fotos per publicar, o en una ruta on no es publica (D-207): directe al record
+  if (!admesa || !meves.length) { location.href = 'record.html' + location.search; return; }
   obrePublica(meves, true);
 };
 

@@ -1,0 +1,117 @@
+{
+ "norma": "D-207",
+ "generat": "2026-12-02",
+ "font": "municipis-automatitzats/control-continguts-creats.xlsx («Rutes creades») + creacio-rutes/dades/publicades/index.csv (client)",
+ "nota": "Llista d'admeses: una ruta que no hi és no admet fotos publicades, només el record al mòbil.",
+ "admeses": [
+  "43258",
+  "43279",
+  "43293",
+  "43313",
+  "43328",
+  "43347",
+  "43439",
+  "43527",
+  "43660",
+  "43670",
+  "43678",
+  "43686",
+  "43695",
+  "43703",
+  "43712",
+  "43720",
+  "43730",
+  "43737",
+  "43745",
+  "43757",
+  "43768",
+  "43780",
+  "43794",
+  "43821",
+  "43837",
+  "43856",
+  "43870",
+  "44038",
+  "44057",
+  "44081",
+  "44100"
+ ],
+ "proves": [
+  "prova-juanjo"
+ ],
+ "noms": {
+  "43258": "Castellar de n'Hug (ruta de la prova) (Castellar de n'Hug)",
+  "43279": "Ruta de la prova (Arbúcies)",
+  "43293": "Ruta de la prova (les Llosses)",
+  "43313": "Ruta de la prova (Sant Feliu de Pallerols)",
+  "43328": "Ruta de la prova (Sant Pau de Segúries)",
+  "43347": "Ruta de la prova (Santa Coloma de Farners)",
+  "43439": "Santa Maria de Finestres i els Arcs des de Santa Pau (Santa Pau)",
+  "43527": "Volta al mirador de Sant Bartomeu (Ripoll)",
+  "44100": "Son i València d'Àneu des d'Esterri (Alt Àneu)",
+  "44038": "Santuari de la Devesa des de Montagut (Montagut i Oix)",
+  "44057": "Puig d'Estela i coll de Canes (Vallfogona de Ripollès)",
+  "44081": "Vallvigil i la Roca de Joan Ponç (Vilallonga de Ter)",
+  "43660": "De Tavascan a Noarre (Lladorre)",
+  "43670": "L'Abellera i la Baltasana des de Prades (Prades)",
+  "43678": "Estany de Sant Maurici, cascada de Ratera i Mirador de l'Estany (Espot)",
+  "43686": "La mola de Colldejou per la canal del Móra (Colldejou)",
+  "43695": "Per les Campanilles a la Mussara (Vilaplana)",
+  "43703": "Volta a la Mollera d'Escalarre (Esterri d'Àneu)",
+  "43712": "Siurana i el pantà pel camí vell (Cornudella de Montsant)",
+  "43720": "Barrulles, les Fous i el Gorg de l'Olla des de Capafonts (Capafonts)",
+  "43730": "Cinc pobles de la Vall de Cardós (Vall de Cardós)",
+  "43737": "La Febró, la Roca del Migdia i els avencs (la Febró)",
+  "43745": "Estany de Montcortès des de Peramea (Baix Pallars)",
+  "43757": "Sant Pere d'Aüira i el pla de la Tomba des de Campdevànol (Campdevànol)",
+  "43768": "El Taga per la Portella d'Ogassa i el coll de Jou (Ogassa)",
+  "43780": "Montgrony i el refugi de les Planelles des de Gombrèn (Gombrèn)",
+  "43794": "La Pedra Picada i el coll del Remolò des de Toses (Toses)",
+  "43821": "De Besalú al Sant Sepulcre de Palera i Beuda (Besalú)",
+  "43837": "Volta per les Planes i la Roca de Pelancà (Llanars)",
+  "43856": "Del Parc Nou d'Olot a la Moixina (Olot)",
+  "43870": "De la Cartoixa d'Escaladei a la Font Pregona (la Morera de Montsant)"
+ },
+ "excloses": [
+  {
+   "node": "—",
+   "ruta": "Ermita de Sant Bartomeu: ruta circular a Ripoll (Ripoll)",
+   "motiu": "sense número de node (planificada o sense crear)"
+  },
+  {
+   "node": "—",
+   "ruta": "Montgrony, circular des de Gombrèn (Gombrèn)",
+   "motiu": "sense número de node (planificada o sense crear)"
+  },
+  {
+   "node": "—",
+   "ruta": "El Taga des de Sant Martí (Ogassa)",
+   "motiu": "sense número de node (planificada o sense crear)"
+  },
+  {
+   "node": "—",
+   "ruta": "Puig Estela i coll de Canes (Vallfogona de Ripollès)",
+   "motiu": "sense número de node (planificada o sense crear)"
+  },
+  {
+   "node": "—",
+   "ruta": "Queralbs Integral (ruta oficial de l'Ajuntament) (Queralbs)",
+   "motiu": "sense número de node (planificada o sense crear)"
+  },
+  {
+   "node": "—",
+   "ruta": "Sant Pere d'Aüira – Pla de la Tomba (Campdevànol)",
+   "motiu": "sense número de node (planificada o sense crear)"
+  },
+  {
+   "node": "—",
+   "ruta": "Puig Estela des de Pardines (Pardines)",
+   "motiu": "sense número de node (planificada o sense crear)"
+  },
+  {
+   "node": "—",
+   "ruta": "Campelles – el Baell (Campelles)",
+   "motiu": "sense número de node (planificada o sense crear)"
+  }
+ ]
+}
