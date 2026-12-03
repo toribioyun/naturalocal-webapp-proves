@@ -133,6 +133,7 @@ const NL_I18N = {
   'Més informació ›': ['Más información ›', 'More info ›', 'Plus d’informations ›', 'Mehr Infos ›'],
   'Més informació': ['Más información', 'More info', 'Plus d’informations', 'Mehr Infos'],
   'Obre la fitxa ›': ['Abrir la ficha ›', 'Open the page ›', 'Ouvrir la fiche ›', 'Seite öffnen ›'],
+  'Aquest mòbil no té veu en català. Els avisos sonaran amb so i vibració, sense veu. Per tenir-la, instal·la la veu catalana a la configuració del mòbil (Text a veu).': ['Este móvil no tiene voz en catalán. Los avisos sonarán con sonido y vibración, sin voz. Para tenerla, instala la voz catalana en los ajustes del móvil (Texto a voz).', 'This phone has no Catalan voice. Alerts will use sound and vibration, without voice. To get it, install the Catalan voice in the phone’s settings (Text-to-speech).', 'Ce téléphone n’a pas de voix catalane. Les alertes utiliseront le son et la vibration, sans voix. Pour l’avoir, installez la voix catalane dans les réglages du téléphone (Synthèse vocale).', 'Dieses Handy hat keine katalanische Stimme. Hinweise kommen mit Ton und Vibration, ohne Stimme. Installieren Sie dafür die katalanische Stimme in den Handy-Einstellungen (Sprachausgabe).'],
   'Obre la fitxa': ['Abrir la ficha', 'Open the page', 'Ouvrir la fiche', 'Seite öffnen'],
   'Descripció de la ruta': ['Descripción de la ruta', 'Route description', 'Description de l’itinéraire', 'Routenbeschreibung'],
   'Consells': ['Consejos', 'Tips', 'Conseils', 'Tipps'],

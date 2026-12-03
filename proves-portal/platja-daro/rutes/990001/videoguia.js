@@ -56,8 +56,8 @@
     const p = POIS[i];
     if (NLM.cfg().prox) { buzz([250, 120, 250]); chime(); }
     const t = $('toast'); popIdx = -1; t.className = 'toast';
-    t.innerHTML = `<span class="t">Has arribat · ${esc(p.theme || 'Parada ' + p.num)}</span><h3>${esc(p.name)}</h3>
-      <p>${esc(VG.guia)} t'ho explica en un vídeo.</p><div class="row"><button class="primary grow" id="tOpen">▶ Mira el vídeo</button><button id="tClose">Després</button></div>`;
+    t.innerHTML = (p.imgs[0] ? `<img class="t-img" src="media/${esc(p.imgs[0])}" alt="">` : '') + `<span class="t">Has arribat · ${esc(p.theme || 'Parada ' + p.num)}</span><h3>${esc(p.name)}</h3>
+      <p>${esc(VG.guia)} t'ho explica en un vídeo.</p><div class="row"><button class="primary grow" id="tOpen">▶ Mira el vídeo</button><button id="tClose">Després, continua caminant</button></div>`;
     t.hidden = false;
     $('tOpen').onclick = () => { t.hidden = true; play(p.video[0], p.name); };
     $('tClose').onclick = () => { t.hidden = true; hush(); };
@@ -71,7 +71,7 @@
     VG = D.route.videoguia;
     document.body.classList.add('vg');
     const langs = VG.idiomes.map(([k, n, on]) => `<button type="button" data-l="${k}" ${on ? 'aria-pressed="true"' : 'disabled'}>${esc(n)}<small>${on ? 'Triat' : 'Properament'}</small></button>`).join('');
-    $('startBtn').insertAdjacentHTML('beforebegin', `
+    ($('startBtn').closest('.cta') || $('startBtn')).insertAdjacentHTML('beforebegin', `
       <div class="vg-guide"><img src="media/${esc(VG.foto)}" alt=""><div><strong>Amb ${esc(VG.guia.toLowerCase())} de l'escola del castell</strong>
         <p>${POIS.filter(p => !isInfo(p)).length} parades. En arribar a cadascuna, t'ho explica en un vídeo.</p><span class="vg-ia">${esc(VG.avis)}</span></div></div>
       <div class="vg-langs"><h2>Idioma de la guia</h2><div class="row">${langs}</div></div>

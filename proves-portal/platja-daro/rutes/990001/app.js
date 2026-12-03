@@ -839,8 +839,19 @@ function updateNext(i, d) {
   else if (i < 0) { badge = '✓'; name = 'Has vist tots els punts'; txt = 'Ruta completada'; }
   else { const p = POIS[i]; badge = isTreasure(p) ? '★' : p.num; name = p.name; txt = isNaN(d) ? 'Primer punt' : 'Punt més proper · ' + fmtM(d); $('nextBtn').dataset.i = i; }
   $('nBadge').textContent = $('mBadge').textContent = badge;
+  const ph = i >= 0 && POIS[i].imgs[0]; // design A: the next stop's photo in the panel, its number on it
+  $('nBadge').classList.toggle('photo', !!ph); $('nBadge').dataset.n = badge; $('nBadge').style.backgroundImage = ph ? `url("media/${ph}")` : '';
+  renderSegs(i);
   $('nName').textContent = $('mName').textContent = name;
   $('nDist').textContent = $('mDist').textContent = txt;
+}
+// Design A: one bar per point of interest on top of the map, like the stories (a single bar when there are more than 12).
+function renderSegs(next) {
+  const pts = POIS.filter(p => !isInfo(p)), many = pts.length > 12, el = $('segs');
+  if (!pts.length) { el.innerHTML = ''; return; }
+  const fill = (from, to) => Math.max(0, Math.min(1, (walked - from) / Math.max(1, to - from)));
+  const parts = many ? [fill(0, TOTAL)] : pts.map((p, k) => visited.has(p.id) || found.has(p.id) ? 1 : POIS[next] === p ? fill(k ? pts[k - 1].along : 0, p.along) : 0);
+  el.innerHTML = parts.map(f => `<i><b style="width:${Math.round(f * 100)}%"></b></i>`).join('');
 }
 $('nextBtn').onclick = () => { const i = $('nextBtn').dataset.i; if (i != null) openSheet(+i); };
 function showClimb() {
@@ -854,7 +865,7 @@ function arrive(i, treasure, more = 0) {
   const say = treasure || NLM.cfg().prox; // «A prop d'un punt d'interès» in the menu's settings (O-066): the card still shows
   if (say) buzz(treasure ? [200, 100, 200, 100, 400] : [250, 120, 250]);
   const t = $('toast'); popIdx = -1; t.className = 'toast';
-  t.innerHTML = `<span class="t">${treasure ? 'Tresor trobat!' : far ? `A ${fmtM(dist([me.x, me.y], [p.x, p.y]))} de tu` : 'Has arribat'}</span><h3>${treasure ? '★ ' : p.num + '. '}${esc(p.name)}</h3>${more ? `<p class="muted">I ${more} punt${more > 1 ? 's' : ''} més a prop: els tens a la llista.</p>` : ''}<div class="row"><button class="primary grow" id="tOpen">Obre la fitxa</button><button id="tClose">Continua</button></div>`;
+  t.innerHTML = (p.imgs[0] ? `<img class="t-img" src="media/${p.imgs[0]}" alt="">` : '') + `<span class="t">${treasure ? 'Tresor trobat!' : far ? `A ${fmtM(dist([me.x, me.y], [p.x, p.y]))} de tu` : 'Has arribat'}</span><h3>${treasure ? '★ ' : p.num + '. '}${esc(p.name)}</h3>${more ? `<p class="muted">I ${more} punt${more > 1 ? 's' : ''} més a prop: els tens a la llista.</p>` : ''}<div class="row"><button class="primary grow" id="tOpen">Obre la fitxa</button><button id="tClose">Continua</button></div>`;
   t.hidden = false;
   $('tOpen').onclick = () => { t.hidden = true; openSheet(i); };
   $('tClose').onclick = () => { t.hidden = true; hush(); };

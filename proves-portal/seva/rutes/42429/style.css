@@ -173,3 +173,102 @@ video{width:100%;border-radius:14px;background:#000;margin:0 0 10px;display:bloc
 .body tr:first-child td{background:var(--olive);color:#fff}
 .sh-nav{position:sticky;bottom:0;display:flex;gap:8px;justify-content:space-between;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);margin-top:auto}
 .sh-nav button{flex:1}
+
+/* ===== Disseny A · «Immersiva», colors crema (Toribio, 03/12/2026: «M'agrada la A» · «Sí, aplica'l» · colors: «1 · Crema»;
+   maqueta: ../../../disseny-app-ruta/). Photo-first home on cream paper, full-screen map with round white buttons, the stops as
+   bars on top, one cream panel below and a big card when you arrive. Always light, like the brand's paper. Same ids and words as
+   before (translations and tests keep working). */
+#home,#nav,.sheet{--bg:#f6f1e6;--panel:#fff;--ink:#2a221b;--muted:#5f554b;--line:#e2d8c6;--link:#6b5200;--olive:#557a08;--soft:#ece4d4;--warn-bg:#fdf0c4;--warn-ink:#6b5200;color-scheme:light}
+body{background:#f6f1e6}
+#home{background:var(--bg);color:var(--ink)}
+.hero{aspect-ratio:auto;height:min(62vh,540px);background:var(--bg)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000004d 0%,#0000 22%,#f6f1e600 50%,#f6f1e6 100%);pointer-events:none}
+.hero-txt{background:none;padding:0 20px 4px;z-index:1;color:var(--ink)}
+.hero-txt h1{text-transform:none;letter-spacing:0;font-size:2.05rem;line-height:1.08;text-shadow:none;color:var(--ink)}
+.hero-acts{z-index:2}
+.hero-btn{background:#ffffffeb;color:var(--ink);width:44px;height:44px;box-shadow:0 2px 8px #0002}
+.kind{background:var(--gold);color:var(--ink);padding:4px 11px 4px 5px}
+.kind img{background:var(--ink)}
+#home .pad{padding-top:6px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 16px}
+.facts div,#home .facts div{background:none;border:0;padding:0}
+.facts dt{font-size:.7rem;letter-spacing:.06em;color:var(--muted)}
+.facts dd{font-size:1rem;color:var(--ink)}
+.facts .wide{flex-basis:100%}
+.cta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.cta #startBtn{grid-column:1/-1}
+button{border-radius:16px}
+button.primary,.big.primary{text-transform:none;letter-spacing:0;border-radius:18px;color:var(--ink)}
+.big{padding:15px;font-size:1.05rem;min-height:56px}
+.cta .big{margin:0}
+.demo,.big.dl{background:var(--panel);border:1.5px solid var(--line);color:var(--ink);font-size:.9rem;padding:10px 12px;line-height:1.25}
+.big.dl.done{color:var(--muted)}
+.cta-note{font-size:.86rem}
+h2.sec{color:var(--ink);text-transform:none;letter-spacing:0;font-size:1.15rem;margin:26px 0 10px}
+/* the points: cards you swipe sideways */
+.poilist{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:4px 16px 8px;scrollbar-width:none}
+.poilist::-webkit-scrollbar{display:none}
+.poilist li{flex:0 0 152px;scroll-snap-align:start}
+.poilist button{flex-direction:column;align-items:stretch;gap:8px;padding:0;background:none;border:0;color:var(--ink);height:100%}
+.poilist .th{width:100%}
+.poilist img,.poilist .ph{width:152px;height:108px;border-radius:16px}
+.poilist .num{left:8px;top:8px;background:var(--gold);color:var(--ink);border:0}
+.poilist small{color:var(--link)}
+.poilist b{font-size:.95rem;line-height:1.25;font-weight:700}
+.poilist .chev{display:none}
+.box{background:var(--panel);border-color:var(--line)}
+.fitxa-link{color:var(--link)}
+/* navigation */
+.segs{position:absolute;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top));display:flex;gap:4px;z-index:3;pointer-events:none;background:#fff;border-radius:8px;padding:5px;box-shadow:0 1px 6px #0002}
+.segs:empty{display:none}
+.segs i{flex:1;height:5px;border-radius:3px;background:var(--soft);overflow:hidden;position:relative}
+.segs i b{position:absolute;inset:0 auto 0 0;background:var(--gold);border-radius:3px}
+.maptop{top:calc(30px + env(safe-area-inset-top));z-index:3}
+.backpill{background:#fff;color:var(--ink);box-shadow:0 2px 8px #0003}
+.round{background:#fff;color:var(--ink);box-shadow:0 2px 8px #0003}
+.mapbtns{top:calc(86px + env(safe-area-inset-top));gap:8px;z-index:3}
+.mapbtns button{width:44px;height:44px;border-radius:50%;background:#fff;color:var(--ink);box-shadow:0 2px 8px #0003}
+.mapbtns button[aria-pressed="true"],.round[aria-pressed="true"]{background:var(--gold);color:var(--ink)}
+.offroute{top:calc(86px + env(safe-area-inset-top));z-index:3}
+.card{background:var(--bg);border:0;border-radius:24px 24px 0 0;margin-top:-22px;position:relative;z-index:4;padding-top:14px;box-shadow:0 -8px 24px #0002;gap:12px}
+.card::before{content:"";justify-self:center;width:40px;height:5px;border-radius:3px;background:var(--line);margin-top:-4px}
+.card>.bar{order:2;height:6px;background:var(--soft)}
+.card>.bar i{background:var(--gold)}
+.card>.stats{order:3}
+.card>.next{order:1}
+.card>.prof{order:4}
+.card>.row{order:5}
+.card>.note{order:6}
+.stat,.stat.done{background:none;border:0;padding:0 2px}
+.stat b{color:var(--ink);font-size:1.02rem}
+.stat span{font-size:.68rem;color:var(--muted)}
+.next{background:none;border:0;padding:0;gap:12px;color:var(--ink)}
+.next small{color:var(--link);font-weight:800;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase}
+.next strong{font-size:1.1rem}
+.next .badge{width:60px;height:60px;border-radius:14px;background:var(--soft) center/cover no-repeat;color:var(--ink);font-size:.8rem;place-items:start;padding:4px}
+.next .badge:not(.photo){display:grid;place-items:center;background:var(--gold);font-size:1.1rem}
+.next .badge.photo{color:transparent}
+.next .badge.photo::after{content:attr(data-n);width:22px;height:22px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-items:center;font-size:.75rem;font-weight:800}
+.prof summary{background:var(--panel);border-color:var(--line);color:var(--ink)}
+.prof summary svg{color:var(--link)}
+.card .row button{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.card .row button.primary{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.card .row button[aria-pressed="true"]{border-color:var(--gold);color:var(--ink)}
+.minibar .badge{background:var(--gold);color:var(--ink)}
+/* arriving: the map darkens and a big card shows the stop */
+.toast{background:var(--bg);color:var(--ink);border:0;border-radius:24px;box-shadow:0 0 0 100vmax #2a221b73,0 18px 40px #0005;position:fixed;left:16px;right:16px;bottom:auto;top:50%;transform:translateY(-50%);padding:0 18px 18px;overflow:auto;max-height:calc(100vh - 32px);max-width:560px;margin:0 auto;z-index:15}
+.toast .t-img{display:block;width:calc(100% + 36px);margin:0 -18px 2px;height:min(34vh,260px);object-fit:cover;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.toast:not(:has(.t-img)){padding-top:18px}
+.toast .t{color:var(--link)}
+.toast h3{font-size:1.45rem;line-height:1.15;color:var(--ink)}
+.toast p{color:var(--muted)}
+.toast .row{display:grid;grid-template-columns:1fr;gap:8px}
+.toast .row button{border-radius:16px;min-height:52px}
+.toast .row button.primary{font-size:1.05rem}
+.toast .row button:not(.primary){background:transparent;border:0;color:var(--muted)}
+.toast.info{position:absolute;top:auto;bottom:14px;transform:none;box-shadow:0 6px 18px #0003;padding-top:14px;border:1px solid var(--line);background:var(--panel)}
+.toast.info .row{grid-template-columns:1fr auto}
+.toast.info .row button:not(.primary){border:1.5px solid var(--line);color:var(--ink)}
+/* point sheet */
+.sheet-in{background:var(--panel);color:var(--ink)}
+.body h2,.body h3,.theme{color:var(--link)}

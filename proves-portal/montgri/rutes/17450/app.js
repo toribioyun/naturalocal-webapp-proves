@@ -275,15 +275,22 @@ function openSheet(i) {
   });
   const text = $('shBody').innerText.trim();
   stopReading();
-  $('shActions').innerHTML = text && 'speechSynthesis' in window ? '<button id="ttsBtn">🔊 Llegeix en veu alta</button>' : '';
+  sheetText = text; showTts(p);
+  $('shPrev').disabled = isInfo(p) || stepIdx(i, -1) < 0; $('shNext').disabled = isInfo(p) || stepIdx(i, 1) < 0;
+  $('shFitxa').hidden = !p.url || isInfo(p); if (p.url) $('shFitxa').href = p.url; // information points have no page of their own to show
+  $('sheet').hidden = false; $('sheet').querySelector('.sheet-in').scrollTop = 0;
+}
+// D-178 (3): the point's recorded audio (Drupal) goes before the phone's voice: with it, no «Llegeix en veu alta»,
+// unless that audio cannot play (offline and not saved, or an error). Without a Catalan voice, no read-out either.
+let sheetText = '';
+function showTts(p) {
+  const text = sheetText, recorded = p.audio.length && !$('shAudioBox').hidden;
+  $('shActions').innerHTML = text && !recorded && !noCatalan() && 'speechSynthesis' in window ? '<button id="ttsBtn">🔊 Llegeix en veu alta</button>' : '';
   if ($('ttsBtn')) $('ttsBtn').onclick = () => { // the same button stops it (Juanjo: «un cop comencen no els pots parar»)
     const b = $('ttsBtn'); if (b.dataset.on) { stopReading(); return; }
     hush(); b.dataset.on = '1'; b.textContent = '⏹ Atura la lectura'; reading = true;
     speak(p.name + '. ' + text, true, () => { reading = false; if (b.dataset.on) { delete b.dataset.on; b.textContent = '🔊 Llegeix en veu alta'; } pumpNotices(); });
   };
-  $('shPrev').disabled = isInfo(p) || stepIdx(i, -1) < 0; $('shNext').disabled = isInfo(p) || stepIdx(i, 1) < 0;
-  $('shFitxa').hidden = !p.url || isInfo(p); if (p.url) $('shFitxa').href = p.url; // information points have no page of their own to show
-  $('sheet').hidden = false; $('sheet').querySelector('.sheet-in').scrollTop = 0;
 }
 $('shGal').addEventListener('scroll', () => {
   const g = $('shGal'), n = g.children.length;
@@ -299,6 +306,7 @@ function noteMissing(kind) {
   missKinds.add(kind);
   $('shMiss').textContent = 'Sense cobertura i no descarregat, no es pot mostrar: ' + [...missKinds].join(', ') + '.';
   $('shMiss').hidden = false;
+  if (kind === 'àudio' && sheetIdx >= 0 && !$('ttsBtn')) showTts(POIS[sheetIdx]); // no recorded audio: the phone's voice instead
 }
 async function checkMissing(p) {
   const c = await caches.open(MEDIA_CACHE);
@@ -318,8 +326,23 @@ $('shClose').onclick = closeSheet;
 $('sheet').onclick = e => { if (e.target === $('sheet')) closeSheet(); };
 
 /* ---------- voice ---------- */
-let voiceOn = true, caVoice = null;
-function loadVoices() { try { caVoice = speechSynthesis.getVoices().find(v => /^ca/i.test(v.lang)) || null; if (caVoice && !loadVoices.said) { loadVoices.said = 1; log('Veu: ' + caVoice.name); } } catch (e) {} }
+let voiceOn = true, caVoice = null, voicesKnown = false;
+function loadVoices() {
+  try {
+    const vs = speechSynthesis.getVoices(); voicesKnown = vs.length > 0;
+    caVoice = vs.find(v => /^ca/i.test(v.lang)) || null;
+    if (caVoice && !loadVoices.said) { loadVoices.said = 1; log('Veu: ' + caVoice.name); }
+    if (noCatalan()) warnNoCatalan();
+  } catch (e) {}
+}
+// D-178 (3): a phone without a Catalan voice is told so, and nothing is read with a voice of another language.
+// While the phone has not listed its voices yet (iPhone, some Androids), the voice is tried with lang ca-ES.
+const noCatalan = () => voicesKnown && !caVoice;
+function warnNoCatalan() {
+  if (!warnNoCatalan.done) { warnNoCatalan.done = 1; log('Veu: el mòbil no té veu en català'); }
+  if ($('voiceNote')) $('voiceNote').hidden = false;
+  const b = $('ttsBtn'); if (b) b.remove();
+}
 if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 // Words in capitals (PERILL CARRETERA, TEST) are spelt letter by letter by the voices: they are read in small letters.
 // Short ones (GR, PR, BTT, GPS) and Roman numerals (XIX) stay as they are: those are read letter by letter on purpose.
@@ -329,6 +352,7 @@ const sayable = t => String(t).replace(/[\p{L}·'’]+/gu, w => w.length > 3 && 
 // by the person (force) replaces whatever was being said.
 function speak(t, force, onend) {
   if ((!voiceOn && !force) || !('speechSynthesis' in window)) return;
+  if (t && noCatalan()) { warnNoCatalan(); if (onend) setTimeout(onend, 0); return; } // speak('') still unlocks the voice
   try {
     if (force) speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(sayable(t)); u.lang = 'ca-ES'; if (caVoice) u.voice = caVoice; u.rate = .95;
@@ -507,7 +531,8 @@ function paint() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   const whole = fullMap();
   ctx.fillStyle = ortho ? '#4b4a3f' : '#f2efe9'; ctx.fillRect(0, 0, cv.width, cv.height);
-  const attr = ortho ? '© ICGC · © OpenStreetMap' : whole ? '© ICGC (mapa sencer: fora de la ruta)' : '© OpenStreetMap';
+  // D-182 (7): visible credits, «© ICGC (CC BY 4.0)» and «© col·laboradors d'OpenStreetMap»
+  const attr = ortho ? '© ICGC (CC BY 4.0) · © col·laboradors d’OpenStreetMap' : whole ? '© ICGC (CC BY 4.0) · mapa sencer: fora de la ruta' : '© col·laboradors d’OpenStreetMap';
   if ($('attr').textContent !== attr) $('attr').textContent = attr;
   const T = worldTransform(); ctx.setTransform(...T);
   const lw = n => n / view.s; // n CSS px → metres
@@ -814,8 +839,19 @@ function updateNext(i, d) {
   else if (i < 0) { badge = '✓'; name = 'Has vist tots els punts'; txt = 'Ruta completada'; }
   else { const p = POIS[i]; badge = isTreasure(p) ? '★' : p.num; name = p.name; txt = isNaN(d) ? 'Primer punt' : 'Punt més proper · ' + fmtM(d); $('nextBtn').dataset.i = i; }
   $('nBadge').textContent = $('mBadge').textContent = badge;
+  const ph = i >= 0 && POIS[i].imgs[0]; // design A: the next stop's photo in the panel, its number on it
+  $('nBadge').classList.toggle('photo', !!ph); $('nBadge').dataset.n = badge; $('nBadge').style.backgroundImage = ph ? `url("media/${ph}")` : '';
+  renderSegs(i);
   $('nName').textContent = $('mName').textContent = name;
   $('nDist').textContent = $('mDist').textContent = txt;
+}
+// Design A: one bar per point of interest on top of the map, like the stories (a single bar when there are more than 12).
+function renderSegs(next) {
+  const pts = POIS.filter(p => !isInfo(p)), many = pts.length > 12, el = $('segs');
+  if (!pts.length) { el.innerHTML = ''; return; }
+  const fill = (from, to) => Math.max(0, Math.min(1, (walked - from) / Math.max(1, to - from)));
+  const parts = many ? [fill(0, TOTAL)] : pts.map((p, k) => visited.has(p.id) || found.has(p.id) ? 1 : POIS[next] === p ? fill(k ? pts[k - 1].along : 0, p.along) : 0);
+  el.innerHTML = parts.map(f => `<i><b style="width:${Math.round(f * 100)}%"></b></i>`).join('');
 }
 $('nextBtn').onclick = () => { const i = $('nextBtn').dataset.i; if (i != null) openSheet(+i); };
 function showClimb() {
@@ -829,11 +865,12 @@ function arrive(i, treasure, more = 0) {
   const say = treasure || NLM.cfg().prox; // «A prop d'un punt d'interès» in the menu's settings (O-066): the card still shows
   if (say) buzz(treasure ? [200, 100, 200, 100, 400] : [250, 120, 250]);
   const t = $('toast'); popIdx = -1; t.className = 'toast';
-  t.innerHTML = `<span class="t">${treasure ? 'Tresor trobat!' : far ? `A ${fmtM(dist([me.x, me.y], [p.x, p.y]))} de tu` : 'Has arribat'}</span><h3>${treasure ? '★ ' : p.num + '. '}${esc(p.name)}</h3>${more ? `<p class="muted">I ${more} punt${more > 1 ? 's' : ''} més a prop: els tens a la llista.</p>` : ''}<div class="row"><button class="primary grow" id="tOpen">Obre la fitxa</button><button id="tClose">Continua</button></div>`;
+  t.innerHTML = (p.imgs[0] ? `<img class="t-img" src="media/${p.imgs[0]}" alt="">` : '') + `<span class="t">${treasure ? 'Tresor trobat!' : far ? `A ${fmtM(dist([me.x, me.y], [p.x, p.y]))} de tu` : 'Has arribat'}</span><h3>${treasure ? '★ ' : p.num + '. '}${esc(p.name)}</h3>${more ? `<p class="muted">I ${more} punt${more > 1 ? 's' : ''} més a prop: els tens a la llista.</p>` : ''}<div class="row"><button class="primary grow" id="tOpen">Obre la fitxa</button><button id="tClose">Continua</button></div>`;
   t.hidden = false;
   $('tOpen').onclick = () => { t.hidden = true; openSheet(i); };
   $('tClose').onclick = () => { t.hidden = true; hush(); };
-  if (say) afterChime(() => notice(treasure ? `Enhorabona! Has trobat el ${p.name}.` : far ? `Tens a prop: ${p.name}.` : `Has arribat a ${p.name}.`));
+  // D-178 (3): arriving at a point has no voice any more (bell, vibration and card); a treasure is still said.
+  if (say) { if (treasure) afterChime(() => notice(`Enhorabona! Has trobat el ${p.name}.`)); else chime(); }
   log((treasure ? 'Tresor: ' : 'Arribada: ') + p.name);
 }
 // A direction or warning: short notice, it does not count as a visited point.
