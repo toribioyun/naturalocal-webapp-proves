@@ -1,17 +1,24 @@
 /* Natura Local – destination prototype (Gualba): every visit, service and route on one map, plus a guide.
-   Data: data.json (from naturalocal.net, built by scripts/prepara_dades.py). Base map: OpenStreetMap, ICGC
-   topographic map or ICGC orthophoto, loaded online; sw.js keeps the ICGC tiles and photos that have been seen.
+   Data: data.json (from naturalocal.net, built by scripts/prepara_dades.py). Base map: ICGC topographic map
+   (default) or ICGC orthophoto, OpenStreetMap as a fallback, loaded online; sw.js keeps the ICGC tiles and photos that have been seen.
    Icons: icones.js (Maki, CC0, and the Natura Local route signpost). */
 'use strict';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+// D-182 (1) (25/11/2026): ICGC topographic map on opening, ICGC orthophoto as a layer, OSM only as a fallback.
 // OSM tiles: allowed for light use with attribution (operations.osmfoundation.org/policies/tiles);
-// not for heavy traffic or offline download, so the final app needs its own tiles or a provider.
+// never for offline download (D-182 (5)), so sw.js never saves them.
 const LAYERS = {
-  osm: {name: 'OpenStreetMap', url: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`, max: 19, attr: '© col·laboradors d’OpenStreetMap'},
-  topo: {name: 'Topogràfic ICGC', url: (z, x, y) => `https://geoserveis.icgc.cat/icc_mapesmultibase/noutm/wmts/topo/GRID3857/${z}/${x}/${y}.jpeg`, max: 18, attr: '© ICGC'},
-  orto: {name: 'Ortofoto ICGC', url: (z, x, y) => `https://geoserveis.icgc.cat/icc_mapesmultibase/noutm/wmts/orto/GRID3857/${z}/${x}/${y}.jpeg`, max: 19, attr: '© ICGC'},
+  topo: {name: 'Topogràfic ICGC', url: (z, x, y) => `https://geoserveis.icgc.cat/icc_mapesmultibase/noutm/wmts/topo/GRID3857/${z}/${x}/${y}.jpeg`, max: 18, attr: '© ICGC (CC BY 4.0)'},
+  orto: {name: 'Ortofoto ICGC', url: (z, x, y) => `https://geoserveis.icgc.cat/icc_mapesmultibase/noutm/wmts/orto/GRID3857/${z}/${x}/${y}.jpeg`, max: 19, attr: '© ICGC (CC BY 4.0)'},
+  osm: {name: 'OpenStreetMap (reserva)', url: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`, max: 19, attr: '© col·laboradors d’OpenStreetMap'},
 };
+// Fallback: if the ICGC answers nothing while online (6 failed tiles and none loaded), switch to OSM once.
+const tileStat = {ok: 0, err: 0, fellBack: false};
+function tileFailed() {
+  tileStat.err++;
+  if (!tileStat.fellBack && layer !== 'osm' && tileStat.ok === 0 && tileStat.err >= 6 && navigator.onLine) { tileStat.fellBack = true; setLayer('osm'); }
+}
 // One colour per route (pin, line and guide card), distinct from the map colours.
 const ROUTE_COLS = ['#d7263d', '#1b6ca8', '#f46036', '#7b2cbf', '#00838f', '#c2185b', '#2e7d32', '#8d6e00', '#3949ab', '#6d4c41'];
 // Groups shown as filters; services are grouped by their category.
@@ -343,7 +350,7 @@ const ty2lat = (y, z) => { const n = Math.PI - 2 * Math.PI * y / 2 ** z; return 
 const tiles = new Map();
 function tile(z, x, y) {
   const url = LAYERS[layer].url(z, x, y); let t = tiles.get(url);
-  if (!t) { t = {img: new Image(), ok: false}; t.img.crossOrigin = 'anonymous'; t.img.onload = () => { t.ok = true; draw(); }; t.img.src = url; tiles.set(url, t); }
+  if (!t) { t = {img: new Image(), ok: false}; t.img.crossOrigin = 'anonymous'; t.img.onload = () => { t.ok = true; tileStat.ok++; draw(); }; t.img.onerror = tileFailed; t.img.src = url; tiles.set(url, t); }
   return t;
 }
 function paintTiles() {
@@ -529,7 +536,7 @@ NLM.init({root: '../'}); // the ☰ menu (O-066): favourites, downloaded routes,
   try { D = await fetch('data.json').then(r => r.json()); }
   catch (e) { document.body.insertAdjacentHTML('beforeend', '<p class="miss pad">No s\'han pogut carregar les dades. Obre-la amb connexió la primera vegada.</p>'); return; }
   prepare(); for (const it of ITEMS) byName[it.n] = it;
-  setLayer(navigator.onLine ? 'osm' : 'topo'); // offline: OSM tiles are never saved (their policy), the ICGC ones seen are (audit 23/11/2026)
+  setLayer('topo'); // D-182 (1): ICGC topographic on opening, also offline (sw.js keeps the ICGC tiles seen)
   $('dName').textContent = D.D.nom; document.title = 'Natura Local · ' + D.D.nom;
   gallery($('dGal'), D.D.pics); setDots($('dDots'), D.D.pics.length); arrows($('dGal'), D.D.pics.length);
   $('dShare').onclick = () => share(D.D.nom, destUrl(), $('dShare'));

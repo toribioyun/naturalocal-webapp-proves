@@ -1,6 +1,6 @@
 /* Natura Local – portal prototype (O-033): every destination on one map, a search of towns, routes and places, and links
    into each destination app (../<folder>/), which has a way back here. Data: cerca.json, built by portal/scripts/genera.py
-   from each destination's data.json. Base map: OpenStreetMap (online). */
+   from each destination's data.json. Base map: ICGC Base Map Service (online). */
 'use strict';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -9,8 +9,10 @@ const GROUPS = {
   ruta: {label: 'Ruta', col: '#69920c'}, visita: {label: 'Visita', col: '#e9bc00'}, menjar: {label: 'Menjar', col: '#c4541c'},
   dormir: {label: 'Dormir', col: '#5b4a3b'}, altres: {label: 'Servei', col: '#1f6f8b'},
 };
-// OpenStreetMap, the same map as the destination app (Toribio, 19/11/2026: one map everywhere, with its credit below)
-const TILE = (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
+// D-182 (2) (25/11/2026): the ICGC Base Map Service instead of the OSM tile server (a clean map at the scale of
+// Catalonia). Layer «estandard»: 256 px PNG; «topografic» comes as 512 px and weighs 3× more (measured 02/12/2026).
+// Outside Catalonia the ICGC fills it with OpenMapTiles/OSM, hence both credits (D-182 (7)).
+const TILE = (z, x, y) => `https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/estandard/MON3857NW/${z}/${x}/${y}.png`;
 const ITEMS_FROM_Z = 11.5; // routes and places show from here; below, only the destinations
 let DATA = {D: [], I: [], T: []}, sel = null, popItem = null, me = null;
 // «Destins» (the destinations) or «Rutes» (every route of every destination, with the route filter, O-047, 19/11/2026)
