@@ -6,9 +6,9 @@
  */
 const $ = id => document.getElementById(id);
 const W = 360, H = 640;                         // mida lògica de l'escena (el canvas és el doble)
-const T_INTRO = 3000, T_FOTO = 2800, T_OUTRO = 4000, MAX_FOTOS = 12;
-const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
-const GROC = '#e8b02e', VERD = '#2f5d3a';
+const T_INTRO = 3000, T_FOTO = 2800, T_FOTO_NL = 2000, T_OUTRO = 4000, MAX_FOTOS = 12;
+const FONT = 'Raleway,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+const GROC = '#e9bc00', VERD = '#557a08';   // colors de la web app (Capçalera clara, 04/12/2026)
 
 function avis(text, ms = 3500) {
   const a = $('avis'); a.textContent = text; a.hidden = false;
@@ -49,7 +49,7 @@ function ferLinia() {
   let d = 0;
   fotos.forEach(f => {
     if (f.d > d) l.push({ tipus: 'viatge', d0: d, d1: f.d, dur: (f.d - d) / total * viatge });
-    l.push({ tipus: 'foto', d0: f.d, d1: f.d, dur: T_FOTO, foto: f });
+    l.push({ tipus: 'foto', d0: f.d, d1: f.d, dur: f.nl ? T_FOTO_NL : T_FOTO, foto: f });
     d = f.d;
   });
   if (d < total) l.push({ tipus: 'viatge', d0: d, d1: total, dur: (total - d) / total * viatge });
@@ -99,13 +99,14 @@ function dibuixa(s, x, dAct) {
     ctx.font = `700 14px ${FONT}`; const tw = Math.min(W - 40, ctx.measureText('📍 ' + f.zona).width + 24);
     ctx.fillStyle = 'rgba(0,0,0,.72)'; rodo(-tw / 2, h / 2 + 18, tw, 30, 15); ctx.fill();
     text('📍 ' + f.zona, 0, h / 2 + 38, 14, 700, '#fff', 'center');
+    if (f.nl) text('Foto: Natura Local', w / 2 - 6, h / 2 - 10, 10, 600, 'rgba(255,255,255,.92)', 'right');
     ctx.restore();
   }
   // placa final
   if (s.tipus === 'outro' && x > .35) {
     const a = Math.min(1, (x - .35) / .25);
     ctx.save(); ctx.globalAlpha = a;
-    ctx.fillStyle = 'rgba(15,25,18,.62)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(28,24,20,.66)'; ctx.fillRect(0, 0, W, H);
     text('Fet amb', W / 2, 268, 15, 500, 'rgba(255,255,255,.85)', 'center');
     text('Natura Local', W / 2, 306, 34, 800, '#fff', 'center');
     ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = `600 16px ${FONT}`;
@@ -233,14 +234,19 @@ $('baixa').onclick = async () => {
   if (!video) { estat("Aquest navegador no pot fer el vídeo. Pots compartir l'enllaç amb «Comparteix»."); return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(video); a.download = video.name;
   document.body.appendChild(a); a.click(); a.remove();
-  estat(`Vídeo fet (${(video.size / 1048576).toFixed(1).replace('.', ',')} MB). Si no s'ha baixat sol, prem «Comparteix».`);
+  // Juanjo (04/12/2026) no entenia «Si no s'ha baixat sol…». A l'iPhone el vídeo no va a una carpeta: es desa des de «Comparteix».
+  const mb = (video.size / 1048576).toFixed(1).replace('.', ',');
+  estat(/iP(hone|ad|od)/.test(navigator.userAgent)
+    ? `Vídeo fet (${mb} MB). Per desar-lo a les teves fotos, prem «Comparteix» i tria «Desa el vídeo».`
+    : `Vídeo baixat (${mb} MB): el trobaràs a la carpeta de baixades.`);
 };
 $('comparteix').onclick = async () => {
   const url = (ruta.urlApp || ruta.url) + '?utm_source=record&utm_medium=compartir&utm_campaign=ruta-' + ruta.id;
-  const textC = `El meu record de la ${ruta.name} amb Natura Local. Fes-la tu també: ${url}`;
+  // text del Juanjo (04/12/2026)
+  const textC = `Aquí tens el meu record de la ${ruta.name} amb Natura Local. Si la vols fer tu també, clica aquest enllaç: ${url}`;
   try {
     if (video && navigator.canShare && navigator.canShare({ files: [video] })) await navigator.share({ files: [video], title: ruta.name, text: textC });
-    else if (navigator.share) await navigator.share({ title: ruta.name, text: textC, url });
+    else if (navigator.share) await navigator.share({ title: ruta.name, text: textC });
     else { await navigator.clipboard.writeText(textC); avis("Enllaç copiat. Enganxa'l on vulguis."); }
   } catch (e) { if (e.name !== 'AbortError') avis("No s'ha pogut compartir des d'aquest navegador."); }
 };
@@ -272,8 +278,20 @@ async function inicia() {
     let iMin = 0, dMin = Infinity; track.forEach((p, i) => { const dd = dist(p, z.pos); if (dd < dMin) { dMin = dd; iMin = i; } });
     try { fotos.push({ id: f.id, zona: z.nom, pos: z.pos, d: acum[iMin], data: f.data, img: await createImageBitmap(f.blob) }); } catch { }
   }
-  fotos.sort((a, b) => a.d - b.d || a.data.localeCompare(b.data));
   fotos = fotos.slice(0, MAX_FOTOS);
+  // i les fotos dels punts d'interès de la ruta, fins a omplir el màxim (Juanjo, 04/12/2026); més curtes que les teves
+  const lloc = Math.max(0, MAX_FOTOS - fotos.length), punts = [];
+  for (const p of d.pois || []) {
+    if (!(p.imgs || []).length) continue;
+    let iMin = 0, dMin = Infinity; track.forEach((q, i) => { const dd = dist(q, [p.lat, p.lon]); if (dd < dMin) { dMin = dd; iMin = i; } });
+    if (dMin < 300) punts.push({ p, d: acum[iMin] });
+  }
+  punts.sort((a, b) => a.d - b.d);
+  const tria = punts.length <= lloc ? punts : Array.from({ length: lloc }, (_, k) => punts[Math.floor(k * punts.length / lloc)]);
+  for (const { p, d: dd } of tria) {
+    try { const b = await (await fetch(mediaRuta(p.imgs[0]))).blob(); fotos.push({ id: 'poi-' + p.id, zona: p.name, pos: [p.lat, p.lon], d: dd, data: '', nl: true, img: await createImageBitmap(b) }); } catch { }
+  }
+  fotos.sort((a, b) => a.d - b.d || (a.nl - b.nl) || a.data.localeCompare(b.data));
 
   const lonlat = track.map(p => [p[1], p[0]]);
   try {
@@ -316,7 +334,8 @@ async function inicia() {
   // Precarrega les rajoles del principi i espera (com a molt 8 s)
   await Promise.race([new Promise(r => mapa.once('idle', r)), new Promise(r => setTimeout(r, 8000))]);
   linia = ferLinia();
-  estat(fotos.length ? `${fotos.length} ${fotos.length === 1 ? 'foto teva' : 'fotos teves'} en el recorregut` : 'Encara no tens fotos d\'aquesta ruta: el record només mostra el recorregut.');
+  const nMeves = fotos.filter(f => !f.nl).length, nNl = fotos.length - nMeves;
+  estat((nMeves ? `${nMeves} ${nMeves === 1 ? 'foto teva' : 'fotos teves'}` : 'Encara no tens fotos d\'aquesta ruta') + (nNl ? ` i ${nNl} dels punts d'interès` : '') + ' en el recorregut');
   window.recordLlest = true;
   await reprodueix();
 }

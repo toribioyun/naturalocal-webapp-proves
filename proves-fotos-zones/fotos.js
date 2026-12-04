@@ -164,3 +164,6 @@ const Fotos = (() => {
     buida: () => tx('readwrite', st => st.clear())
   };
 })();
+
+/* Foto d'un punt d'interès de la ruta (la de Natura Local): és al costat del fitxer de la ruta, a dades/media/ */
+const mediaRuta = f => 'dades/media/' + encodeURIComponent(f);

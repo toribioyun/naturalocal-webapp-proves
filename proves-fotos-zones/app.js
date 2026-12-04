@@ -57,12 +57,18 @@ async function inicia() {
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(mapa);
   L.control.zoom({ position: 'topright' }).addTo(mapa);
-  const linia = L.polyline(r.track, { color: '#2f5d3a', weight: 5, opacity: .85 }).addTo(mapa);
+  const linia = L.polyline(r.track, { color: '#e8590c', weight: 5, opacity: .9 }).addTo(mapa);   // el color de les rutes de la web app
   mapa.fitBounds(linia.getBounds(), { padding: [30, 30] });
-  d.pois.forEach(p => L.marker([p.lat, p.lon], {
-    icon: L.divIcon({ className: '', html: '<div class="poi"></div>', iconSize: [14, 14] }),
-    keyboard: false
-  }).bindTooltip(p.name).addTo(mapa));
+  // punts d'interès: amb foto, una miniatura que es pot tocar i obre les fotos del punt (Juanjo, 04/12/2026)
+  d.pois.forEach(p => {
+    const imgs = (p.imgs || []).map(f => mediaRuta(f));
+    const m = L.marker([p.lat, p.lon], {
+      icon: L.divIcon({ className: '', html: imgs.length ? `<div class="poi-f" style="background-image:url('${imgs[0]}')"></div>` : '<div class="poi"></div>',
+                        iconSize: imgs.length ? [34, 34] : [22, 22] }),
+      keyboard: false, zIndexOffset: -100
+    }).bindTooltip(p.name).addTo(mapa);
+    if (imgs.length) m.on('click', e => { L.DomEvent.stop(e); obreCarrusel({ nom: p.name }, imgs.map(u => ({ url: u, nl: true, estat: 'nl' })), 'Fotos del punt d\'interès'); });
+  });
   capaCam = L.layerGroup().addTo(mapa);
   mapa.on('click', clicMapa);
   if (ultimaPos) posaJo(ultimaPos);
@@ -105,13 +111,15 @@ async function pinta() {
 
 /* ---------- Carrusel ---------- */
 let carLlista = [], carI = 0;
-function obreCarrusel(z, llista) {
+function obreCarrusel(z, llista, sub = 'Fotos de visitants') {
   urls.splice(0).forEach(u => URL.revokeObjectURL(u));
   carLlista = llista; carI = 0;
   $('car-t').textContent = z.nom;
+  $('car-sub').textContent = sub;
   $('car-pista').innerHTML = llista.map((f, i) => {
     let u;
-    if (f.blob) { u = URL.createObjectURL(f.blob); urls.push(u); }
+    if (f.url) u = f.url;
+    else if (f.blob) { u = URL.createObjectURL(f.blob); urls.push(u); }
     else u = Servidor.imatge(f.id, 'gran');
     return `<div class="car-dia">${f.estat === 'pendent' ? '<span class="car-pend">Pendent de revisió · només la veus tu</span>' : f.estat === 'meva' ? '<span class="car-pend">No publicada · només la veus tu</span>' : f.estat === 'record' ? '<span class="car-pend">Al teu mòbil, per al teu record · només la veus tu</span>' : ''}<img src="${u}" alt="Foto ${i + 1} de ${llista.length}: ${z.nom}"></div>`;
   }).join('');
@@ -121,11 +129,12 @@ function obreCarrusel(z, llista) {
 }
 function peuCarrusel() {
   const f = carLlista[carI]; if (!f) return;
-  const data = new Date(f.data).toLocaleDateString('ca', { day: 'numeric', month: 'long', year: 'numeric' });
-  $('car-credit').textContent = f.estat === 'meva' || f.estat === 'record' ? `La teva foto · ${data}` : `Foto: ${f.autor || 'Visitant'} · CC BY 4.0 · ${data}`;
+  const data = f.data ? new Date(f.data).toLocaleDateString('ca', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  $('car-credit').textContent = f.nl ? 'Foto: Natura Local' : f.estat === 'meva' || f.estat === 'record' ? `La teva foto · ${data}` : `Foto: ${f.autor || 'Visitant'} · CC BY 4.0 · ${data}`;
   $('car-num').textContent = `${carI + 1} / ${carLlista.length}`;
   $('car-denuncia').hidden = f.estat !== 'aprovada' || !f.servidor || f.propia;
   // per compartir-la com a fitxer cal tenir-la abans del clic (l'iPhone no espera)
+  $('car-comparteix').hidden = !!f.nl;
   if (!f.blob && !f.blobP && f.servidor) f.blobP = fetch(Servidor.imatge(f.id, 'gran')).then(r => r.ok ? r.blob() : null).then(b => f.blob = b);
   $('car-ant').style.visibility = carI > 0 ? 'visible' : 'hidden';
   $('car-seg').style.visibility = carI < carLlista.length - 1 ? 'visible' : 'hidden';
@@ -298,3 +307,7 @@ $('acaba').onclick = async () => {
 };
 
 inicia().catch(e => { $('titol').textContent = 'No s\'ha pogut carregar la ruta'; console.error(e); });
+
+/* la capçalera clara porta el logo: el mapa comença just a sota, sigui quina sigui la seva alçada */
+function alcadaCap() { document.documentElement.style.setProperty('--cap', document.querySelector('.cap').getBoundingClientRect().height + 'px'); if (typeof mapa !== 'undefined' && mapa) mapa.invalidateSize(); }
+addEventListener('resize', alcadaCap); alcadaCap(); new ResizeObserver(alcadaCap).observe(document.querySelector('.cap'));
