@@ -335,7 +335,8 @@ async function inicia() {
   await Promise.race([new Promise(r => mapa.once('idle', r)), new Promise(r => setTimeout(r, 8000))]);
   linia = ferLinia();
   const nMeves = fotos.filter(f => !f.nl).length, nNl = fotos.length - nMeves;
-  estat((nMeves ? `${nMeves} ${nMeves === 1 ? 'foto teva' : 'fotos teves'}` : 'Encara no tens fotos d\'aquesta ruta') + (nNl ? ` i ${nNl} dels punts d'interès` : '') + ' en el recorregut');
+  estat(nMeves ? `${nMeves} ${nMeves === 1 ? 'foto teva' : 'fotos teves'}${nNl ? ` i ${nNl} dels punts d'interès` : ''} en el recorregut`
+    : nNl ? `Encara no tens fotos teves d'aquesta ruta: hi surten les de ${nNl} punts d'interès.` : 'Encara no tens fotos d\'aquesta ruta: el record només mostra el recorregut.');
   window.recordLlest = true;
   await reprodueix();
 }
