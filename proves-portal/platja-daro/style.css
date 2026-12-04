@@ -329,3 +329,25 @@ a.btn.primary{background:var(--gold);border-color:var(--gold);color:var(--brown)
 .poi summary .chev{margin-left:auto;flex:none;transition:transform .2s}.poi[open] summary .chev{transform:rotate(180deg)}
 .poi .poi-in{padding:0 12px 12px}.poi .poi-in img{max-width:100%;height:auto;border-radius:10px}
 .poi .poi-gal{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;margin-bottom:8px}.poi .poi-gal img{flex:0 0 88%;scroll-snap-align:start;aspect-ratio:16/10;object-fit:cover}
+
+/* Disseny «Capçalera clara» (O-144, 04/12/2026: Toribio tria la proposta 1 del llenç). Barra de dalt, xips i pestanyes en crema,
+   logo en marró i ocre (logo-clar.svg), la tria en groc amb lletra marró; com la maqueta P1-*. Amb el mòbil en mode fosc, tot com abans. */
+.logo-clar{display:none}
+:root:not([data-theme="dark"]) .appbar{background:var(--bg);border-bottom:1px solid var(--line)}
+:root:not([data-theme="dark"]) .logo-fosc{display:none}
+:root:not([data-theme="dark"]) .logo-clar{display:block}
+:root:not([data-theme="dark"]) .proto{border-color:#6b5200;color:#6b5200}
+:root:not([data-theme="dark"]) .home{color:var(--brown)}
+:root:not([data-theme="dark"]) .appbar .mn-btn{color:var(--brown)}
+:root:not([data-theme="dark"]) .chips{background:var(--bg)}
+:root:not([data-theme="dark"]) .chips button[aria-pressed="true"],:root:not([data-theme="dark"]) .fbtn[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--brown)}
+:root:not([data-theme="dark"]) .tabs{background:var(--bg);border-bottom:1px solid var(--line)}
+:root:not([data-theme="dark"]) .tabs button{color:var(--muted)}
+:root:not([data-theme="dark"]) .tabs button[aria-selected="true"]{color:var(--brown);border-bottom-color:var(--gold)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .appbar{background:var(--brown);border-bottom:0}
+  :root:not([data-theme="light"]) .logo-fosc{display:block}:root:not([data-theme="light"]) .logo-clar{display:none}
+  :root:not([data-theme="light"]) .proto{border-color:var(--gold);color:var(--gold)}:root:not([data-theme="light"]) .home{color:var(--gold)}
+  :root:not([data-theme="light"]) .appbar .mn-btn{color:#fff}:root:not([data-theme="light"]) .chips{background:var(--panel)}
+  :root:not([data-theme="light"]) .chips button[aria-pressed="true"],:root:not([data-theme="light"]) .fbtn[aria-pressed="true"]{background:var(--brown);border-color:var(--brown);color:var(--gold)}
+  :root:not([data-theme="light"]) .tabs{background:var(--brown);border-bottom:0}:root:not([data-theme="light"]) .tabs button{color:#d8cfc2}
+  :root:not([data-theme="light"]) .tabs button[aria-selected="true"]{color:var(--gold)}}

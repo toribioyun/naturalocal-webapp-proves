@@ -154,7 +154,7 @@ function arrows(g, n) {
   a.forEach(b => b.hidden = n < 2);
 }
 function moveDots(el, g) { const k = Math.round(g.scrollLeft / (g.clientWidth || 1)); el.querySelectorAll('i').forEach((x, j) => x.classList.toggle('on', j === k)); }
-function gallery(el, pics) { el.innerHTML = pics.map(([f, c]) => `<img src="${f}" alt="${esc(c)}" loading="lazy">`).join(''); el.scrollLeft = 0; }
+function gallery(el, pics) { el.innerHTML = pics.map(([f, c]) => `<img src="${esc(f)}" alt="${esc(c)}" loading="lazy">`).join(''); el.scrollLeft = 0; }
 function renderGuide() {
   const sec = (g, title) => {
     const list = ITEMS.filter(i => i.g === g && shown(i)), all = ITEMS.filter(i => i.g === g).length;
@@ -162,8 +162,8 @@ function renderGuide() {
     if (!list.length && !filtered) return '';
     return `<h2 class="gsec">${title}<small>${filtered ? `${list.length} de ${all}` : list.length}</small></h2>${filtered
       ? `<p class="rf-note">Amb filtres. <button class="small" data-rf="edit">Canvia'ls</button> <button class="small" data-rf="clear">Treu-los</button></p>` : ''}<ul class="cards">${list.map(it => {
-      const th = it.pics[0] ? `<span class="thw"><img src="${it.pics[0][0]}" alt="" loading="lazy"><span class="dot" style="background:${colOf(it)}">${svgIcon(iconOf(it), '#fff', 13)}</span></span>`
-        : `<span class="ph" style="background:${colOf(it)}">${svgIcon(iconOf(it), '#fff', 32)}</span>`;
+      const th = it.pics[0] ? `<span class="thw"><img src="${esc(it.pics[0][0])}" alt="" loading="lazy"><span class="dot" style="background:${esc(colOf(it))}">${svgIcon(iconOf(it), '#fff', 13)}</span></span>`
+        : `<span class="ph" style="background:${esc(colOf(it))}">${svgIcon(iconOf(it), '#fff', 32)}</span>`;
       const sub = it.g === 'ruta' ? [it.mo === 'bici' && 'En bici', it.km && it.km + ' km', it.mo === 'bici' ? it.durBici : it.dur, it.df || it.dif].filter(Boolean).join(' · ') : plain(it.desc[0] || '').slice(0, 70) + '…';
       return `<li><button data-i="${it.i}">${th}<span><small>${esc(catLabel(it))}</small><b>${esc(it.n)}</b><span class="sub">${esc(sub)}</span></span><span class="chev">›</span></button></li>`;
     }).join('')}</ul>`;
@@ -182,7 +182,7 @@ function renderGuide() {
 // «What to do» plans from the first prototype: each one unfolds into an ordered list of places.
 function steps(list) {
   return `<ol class="steps">${list.map(([name, note], k) => { const it = byName[name];
-    return `<li><button data-i="${it.i}"><span class="n">${k + 1}</span><span class="ph sm" style="background:${colOf(it)}">${svgIcon(iconOf(it), '#fff', 16)}</span><span><b>${esc(it.n)}</b><span class="sub">${esc(note)}</span></span><span class="chev">›</span></button></li>`; }).join('')}</ol>`;
+    return `<li><button data-i="${it.i}"><span class="n">${k + 1}</span><span class="ph sm" style="background:${esc(colOf(it))}">${svgIcon(iconOf(it), '#fff', 16)}</span><span><b>${esc(it.n)}</b><span class="sub">${esc(note)}</span></span><span class="chev">›</span></button></li>`; }).join('')}</ol>`;
 }
 function plan(p) {
   return `<details class="plan"><summary><span class="badge">${esc(p.badge)}</span><span class="pt">${esc(p.titol)}</span><span class="chev">⌄</span></summary>
@@ -190,7 +190,7 @@ function plan(p) {
 }
 function calendar() {
   const c = D.G.calendari, f = c.fira;
-  return `<h2 class="gsec">Quan anar-hi</h2>` + (f ? `<article class="fira"><img src="${f.foto}" alt="${esc(f.alt)}" loading="lazy"><div class="pad-s"><span class="flag">${esc(f.quan)}</span><h3>${esc(f.titol)}</h3><p>${esc(f.text)}</p><small>${f.fonts}</small></div></article>` : '')
+  return `<h2 class="gsec">Quan anar-hi</h2>` + (f ? `<article class="fira"><img src="${esc(f.foto)}" alt="${esc(f.alt)}" loading="lazy"><div class="pad-s"><span class="flag">${esc(f.quan)}</span><h3>${esc(f.titol)}</h3><p>${esc(f.text)}</p><small>${f.fonts}</small></div></article>` : '')
     + `<ul class="when">${c.dates.map(([q, t]) => `<li><b>${esc(q)}</b><span>${esc(t)}</span></li>`).join('')}</ul>`;
 }
 $('guide').onclick = e => {
@@ -204,14 +204,14 @@ function openSheet(i) {
   const it = ITEMS[i]; sheetIt = it; sheetAt = Date.now();
   gallery($('shGal'), it.pics);
   setDots($('shDots'), it.pics.length); arrows($('shGal'), it.pics.length);
-  $('shTheme').innerHTML = `<span class="dot" style="background:${colOf(it)}">${svgIcon(iconOf(it), '#fff', 12)}</span><span>${esc(catLabel(it))}</span>${it.mun ? ' · ' + esc([...new Set([it.mun, ...(it.muns || [])])].slice(0, 3).join(', ')) : ''}`;
+  $('shTheme').innerHTML = `<span class="dot" style="background:${esc(colOf(it))}">${svgIcon(iconOf(it), '#fff', 12)}</span><span>${esc(catLabel(it))}</span>${it.mun ? ' · ' + esc([...new Set([it.mun, ...(it.muns || [])])].slice(0, 3).join(', ')) : ''}`;
   $('shDist').textContent = me ? 'A ' + fmtM(dist([me.x, me.y], [it.x, it.y])) + ' de tu' : '';
   $('shTitle').textContent = it.n;
   const facts = it.g === 'ruta' ? [['Distància', it.km && it.km + ' km'], ['Durada a peu', it.dur], ['Durada en bici', it.durBici], ['Desnivell', it.des], ['Dificultat', it.dif], ['Dificultat en bici', it.difBici !== it.dif && it.difBici], ['Tipologia', it.tip], ['Temàtica', it.tema]].filter(f => f[1]) : [];
   $('shFacts').innerHTML = facts.map(([k, v]) => `<div${k === 'Temàtica' ? ' class="wide"' : ''}><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
   const acts = [];
   // routes with their own route app (points of interest, download): link to it; otherwise, the simple navigation here
-  if (it.app) acts.push(`<a class="btn primary grow" href="${it.app}">Navega la ruta</a>`,
+  if (it.app) acts.push(`<a class="btn primary grow" href="${esc(it.app)}">Navega la ruta</a>`,
     dlCard(it));
   else if (it.g === 'ruta' && it.tr) acts.push(`<button class="primary grow" id="aNav">Navega la ruta</button>`);
   if (it.tel) acts.push(`<a class="btn" href="tel:${esc(it.tel)}">📞 Truca</a>`);
@@ -305,7 +305,7 @@ async function routePois(it) {
   if (!pois.length) return;
   const fix = h => (h || '').replace(/(src|href)="media\//g, `$1="${base}media/`);
   box.innerHTML = `<h3>Punts d'interès <small>${pois.length}</small></h3>` + pois.map((p, k) => {
-    const th = p.imgs[0] ? `<img src="${base}media/${esc(p.imgs[0])}" alt="" loading="lazy">` : `<span class="ph" style="background:${it.col}">${svgIcon('viewpoint', '#fff', 26)}</span>`;
+    const th = p.imgs[0] ? `<img src="${base}media/${esc(p.imgs[0])}" alt="" loading="lazy">` : `<span class="ph" style="background:${esc(it.col)}">${svgIcon('viewpoint', '#fff', 26)}</span>`;
     const gal = p.imgs.length ? `<div class="poi-gal">${p.imgs.map(f => `<img src="${base}media/${esc(f)}" alt="" loading="lazy">`).join('')}</div>` : '';
     const txt = /\S/.test((p.html || '').replace(/<[^>]*>|&nbsp;/g, '')) ? fix(p.html) : '<p class="muted">Aquest punt encara no té text.</p>';
     return `<details class="poi"><summary>${th}<span><small>${k + 1}${p.theme ? ' · ' + esc(p.theme) : ''}</small><b>${esc(p.name)}</b></span>${CHEV}</summary><div class="poi-in">${gal}${txt}</div></details>`;
@@ -458,8 +458,8 @@ function showPop(it) {
   sel = it; const p = $('pop');
   const d = me ? ' · a ' + fmtM(dist([me.x, me.y], [it.x, it.y])) : '';
   const txt = it.g === 'ruta' ? [it.mo === 'bici' && 'En bici', it.km && it.km + ' km', it.mo === 'bici' ? it.durBici : it.dur, it.des, it.df || it.dif].filter(Boolean).join(' · ') : plain(it.desc[0] || '').slice(0, 140);
-  p.innerHTML = `<span class="t"><span class="dot" style="background:${colOf(it)}">${svgIcon(iconOf(it), '#fff', 12)}</span><span>${esc(catLabel(it))}</span>${d}</span><h3>${esc(it.n)}</h3>${txt ? `<p>${esc(txt)}</p>` : ''}
-    <div class="row"><button class="primary grow" id="pMore">Més informació ›</button>${it.app ? `<a class="btn" href="${it.app}">Navega</a>` : it.g === 'ruta' && it.tr ? '<button id="pNav">Navega</button>' : ''}<button id="pClose" aria-label="Tanca">×</button></div>`;
+  p.innerHTML = `<span class="t"><span class="dot" style="background:${esc(colOf(it))}">${svgIcon(iconOf(it), '#fff', 12)}</span><span>${esc(catLabel(it))}</span>${d}</span><h3>${esc(it.n)}</h3>${txt ? `<p>${esc(txt)}</p>` : ''}
+    <div class="row"><button class="primary grow" id="pMore">Més informació ›</button>${it.app ? `<a class="btn" href="${esc(it.app)}">Navega</a>` : it.g === 'ruta' && it.tr ? '<button id="pNav">Navega</button>' : ''}<button id="pClose" aria-label="Tanca">×</button></div>`;
   p.hidden = nav != null;
   $('pMore').onclick = () => openSheet(it.i);
   if ($('pNav')) $('pNav').onclick = () => startNav(it);
@@ -516,7 +516,7 @@ const DL_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="tru
 function dlCard(it) {
   const on = !!(typeof NLM !== 'undefined' && NLM.isDownloaded && NLM.isDownloaded(it.id));
   const sub = [on ? 'La pots fer sense cobertura' : 'Per anar sense cobertura', !on && it.mb ? `uns ${it.mb} MB` : '', it.pts ? `${it.pts} punts d'interès` : ''].filter(Boolean);
-  return `<a class="dlcard${on ? ' on' : ''}" href="${it.app}#descarrega"><span class="dlic">${on ? '✓' : DL_SVG}</span>`
+  return `<a class="dlcard${on ? ' on' : ''}" href="${esc(it.app)}#descarrega"><span class="dlic">${on ? '✓' : DL_SVG}</span>`
     + `<span class="dltx"><b>${on ? 'Descarregada' : 'Descarrega la ruta'}</b><small>${sub.map(t => `<span>${t}</span>`).join(' · ')}</small></span><span class="chev">›</span></a>`;
 }
 function stopSim() { if (simTimer) { clearInterval(simTimer); simTimer = null; } }

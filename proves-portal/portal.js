@@ -18,6 +18,52 @@ let DATA = {D: [], I: [], T: []}, sel = null, popItem = null, me = null;
 // «Destins» (the destinations) or «Rutes» (every route of every destination, with the route filter, O-047, 19/11/2026)
 let mode = 'dest', TRK = new Map();
 const routes = () => DATA.I.filter(i => i.g === 'ruta' && RF.ok(i));
+/* ---------- tracks by cells (P6 of the scale plan, D-155, 04/12/2026) ----------
+   cerca.json has no tracks: they are in cel/<i>_<j>.json (cells of DATA.cel.mida degrees, built by genera.py; a track is in
+   every cell it crosses). Only the cells in view are asked for, from TRACKS_FROM_Z, 300 ms after the map stops, at most 3 at
+   a time; the chosen route and the downloaded ones always. A small notice shows while they load. */
+const TRACKS_FROM_Z = 9.5;
+const cellDone = new Set(), cellAsked = new Set(); let cellQueue = [], cellBusy = 0, cellTimer = null;
+const cellSize = () => (DATA.cel && DATA.cel.mida) || 0.25;
+const cellOf = (lat, lon) => Math.floor(lat / cellSize()) + '_' + Math.floor(lon / cellSize());
+const w2ll = (x, y) => [Math.atan(Math.sinh(Math.PI * (1 - 2 * y / 256))) * 180 / Math.PI, x / 256 * 360 - 180];
+let cellAvail = new Set();
+function cellsInView() {
+  const [ax, ay] = s2w(0, 0), [bx, by] = s2w(W, H), [lat1, lon0] = w2ll(ax, ay), [lat0, lon1] = w2ll(bx, by), c = cellSize(), out = [];
+  const i0 = Math.floor(lat0 / c), i1 = Math.floor(lat1 / c), j0 = Math.floor(lon0 / c), j1 = Math.floor(lon1 / c);
+  if ((i1 - i0 + 1) * (j1 - j0 + 1) > 400) return out; // far too wide: not at this zoom
+  for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) out.push(i + '_' + j);
+  return out;
+}
+const cellFailed = new Map(); // a cell that failed is not asked for again for 30 s (no flicker of the notice without connection)
+function wantCells(keys) { // keys in order of need (the chosen and the downloaded routes first); the queue becomes exactly these
+  const now = Date.now();
+  cellQueue = [...new Set(keys)].filter(k => cellAvail.has(k) && !cellDone.has(k) && !cellAsked.has(k) && !(now - (cellFailed.get(k) || 0) < 30000));
+  pumpCells();
+}
+function pumpCells() {
+  while (cellBusy < 3 && cellQueue.length) {
+    const k = cellQueue.shift(); if (cellAsked.has(k) || cellDone.has(k)) continue;
+    cellAsked.add(k); cellBusy++;
+    fetch('cel/' + k + '.json').then(r => r.ok ? r.json() : Promise.reject(r.status))
+      .then(list => { for (const t of list) TRK.set(t.c + '/' + t.id, t); cellDone.add(k); draw(); })
+      .catch(() => { cellFailed.set(k, Date.now()); }) // asked for again when in view, after 30 s
+      .finally(() => { cellAsked.delete(k); cellBusy--; pumpCells(); cellNotice(); });
+  }
+  cellNotice();
+}
+function cellNotice() { const el = $('cellLoad'); if (el) el.hidden = !(cellBusy || cellQueue.length); }
+function scheduleCells() {
+  clearTimeout(cellTimer);
+  cellTimer = setTimeout(() => {
+    const must = [];
+    if (popItem && popItem.g === 'ruta') must.push(cellOf(popItem.lat, popItem.lon));
+    for (const f of DLS) must.push(cellOf(f.lat, f.lon)); // in every mode: with coverage they are kept for offline (advocat N2, 04/12/2026)
+    // only where the tracks are drawn: «Rutes» from 9.5, «Destins» from ITEMS_FROM_Z, never in «Favorits» or «Descarregades»
+    const from = mode === 'rut' ? TRACKS_FROM_Z : mode === 'dest' ? ITEMS_FROM_Z : Infinity;
+    wantCells(must.concat(view.z >= from ? cellsInView() : []));
+  }, 300);
+}
 
 function updateNet() { const on = navigator.onLine; $('net').textContent = on ? 'Amb connexió' : 'Sense connexió'; $('net').classList.toggle('off', !on); }
 addEventListener('online', () => { updateNet(); tiles.clear(); draw(); });
@@ -109,7 +155,7 @@ function label(text, sx, sy, bold) {
 }
 const showItems = () => view.z >= ITEMS_FROM_Z;
 function paint() {
-  dirty = false; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); syncCards();
+  dirty = false; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); syncCards(); if (DATA.cel) scheduleCells();
   ctx.fillStyle = '#e8e2d2'; ctx.fillRect(0, 0, W, H);
   paintTiles();
   if (mode === 'rut') { paintRoutes(); return; }
@@ -117,7 +163,7 @@ function paint() {
   if (showItems()) {
     ctx.lineJoin = ctx.lineCap = 'round';
     const onT = popItem && popItem.g === 'ruta' ? TRK.get(popItem.c + '/' + popItem.id) : null;
-    for (const t of DATA.T) if (t !== onT) track(t.tr, t.col || '#69920c', false);
+    for (const t of TRK.values()) if (t !== onT) track(t.tr, t.col || '#69920c', false);
     if (onT) track(onT.tr, routeCol(popItem), true);
     for (const it of DATA.I) {
       const [x, y] = ll2s(it.lat, it.lon); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
@@ -157,7 +203,7 @@ let DLS = [];
 async function loadDownloads() {
   let d = []; try { d = await NLM.downloads(); } catch (e) {}
   DLS = d.map(r => { const it = DATA.I.find(i => i.g === 'ruta' && String(i.id) === String(r.id)); return it && {k: it.c + '/ruta-' + it.id, kind: 'ruta', n: r.n || it.n, d: r.d, foto: r.foto, lat: it.lat, lon: it.lon, href: r.href, dl: 1}; }).filter(Boolean);
-  syncFavChip(); if (mode === 'dl') { renderCards(); draw(); }
+  syncFavChip(); if (DATA.cel) scheduleCells(); if (mode === 'dl') { renderCards(); draw(); }
 }
 addEventListener('tpnldl', loadDownloads);
 const persList = () => mode === 'dl' ? DLS : favList();
@@ -178,7 +224,8 @@ function favPin(x, y, f, big) { // the same pin and icon as in the destination (
   if (it && it.g === 'ruta') routePin(x, y, routeCol(it), big); else if (it) placePin(x, y, it, big);
   else routePin(x, y, FAV_COL[f.kind] || '#69920c', big, f.kind === 'ruta' ? 'ruta' : f.kind === 'servei' ? 'information' : 'viewpoint');
 }
-const favHref = f => f.dl ? f.href : f.kind === 'desti' ? f.k.split('/')[0] + '/' : f.k.replace('/', '/#');
+const sameSite = h => { try { const u = new URL(h, location.href); return u.origin === location.origin ? h : ''; } catch (e) { return ''; } }; // never javascript: from localStorage
+const favHref = f => f.dl ? sameSite(f.href) : f.kind === 'desti' ? f.k.split('/')[0] + '/' : f.k.replace('/', '/#');
 const KIND_NAME = {desti: 'Destí', ruta: 'Ruta', visita: 'Visita', servei: 'Servei'};
 function renderFavCards() {
   const all = persList(), list = all.filter(f => inView(f.lat, f.lon));
@@ -389,7 +436,8 @@ NLM.init({root: './', onFavMap: () => setMode('fav', true), onDlMap: () => setMo
 async function start() {
   updateNet(); resize();
   try { DATA = await (await fetch('cerca.json')).json(); } catch (e) { $('cards').innerHTML = '<p class="none">No s’han pogut carregar els destins. Torna-ho a provar amb connexió.</p>'; return; }
-  TRK = new Map(DATA.T.map(t => [t.c + '/' + t.id, t]));
+  TRK = new Map((DATA.T || []).map(t => [t.c + '/' + t.id, t])); // DATA.T: a cerca.json from before P6
+  cellAvail = new Set((DATA.cel && DATA.cel.k) || []);
   // each destination's area (its point, its places and the start of its routes): a destination stays in the list while the
   // view is inside it, also when its own point is out of the view after zooming in (Toribio, 23/11/2026, O-077)
   for (const d of DATA.D) d.bb = [d.lat, d.lat, d.lon, d.lon];

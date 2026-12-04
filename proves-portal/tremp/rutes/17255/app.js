@@ -160,7 +160,7 @@ function renderHome() {
   $('rStats').innerHTML = facts.map(([k, v]) => `<div${k === 'Temàtica' ? ' class="wide"' : ''}><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
   $('poiList').innerHTML = POIS.map((p, i) => {
     if (isInfo(p)) return '';
-    const th = p.imgs[0] ? `<img src="media/${p.imgs[0]}" alt="" loading="lazy">` : `<span class="ph">${isTreasure(p) ? '★' : '•'}</span>`;
+    const th = p.imgs[0] ? `<img src="media/${esc(p.imgs[0])}" alt="" loading="lazy">` : `<span class="ph">${isTreasure(p) ? '★' : '•'}</span>`;
     const extra = [p.theme || (isTreasure(p) ? 'Tresor' : ''), p.audio.length ? 'àudio' : '', p.video.length ? 'vídeo' : ''].filter(Boolean).join(' · ');
     return `<li><button data-i="${i}"><span class="th">${th}<span class="num">${isTreasure(p) ? '★' : p.num}</span></span><span><small>${esc(extra)}</small><b>${esc(p.name)}</b></span><span class="chev">›</span></button></li>`;
   }).join('');
@@ -259,7 +259,7 @@ function openSheet(i) {
   $('shTitle').textContent = isTreasure(p) || isInfo(p) ? p.name : `${p.num}. ${p.name}`;
   $('shTheme').textContent = p.theme || (isTreasure(p) ? 'Tresor' : isInfo(p) ? 'Indicació' : '');
   $('shDist').textContent = me ? 'A ' + fmtM(dist([me.x, me.y], [p.x, p.y])) + ' de tu' : '';
-  $('shGal').innerHTML = p.imgs.map(f => `<img src="media/${f}" alt="">`).join('');
+  $('shGal').innerHTML = p.imgs.map(f => `<img src="media/${esc(f)}" alt="">`).join('');
   $('shCountM').innerHTML = [[p.audio.length, '🔊 àudio'], [p.imgs.length, '🖼 ' + (p.imgs.length > 1 ? 'fotos' : 'foto')], [p.video.length, '▶ vídeo']]
     .filter(m => m[0]).map(m => `<span>${m[1].replace(' ', ' ' + m[0] + ' ')}</span>`).join('');
   $('shGal').scrollLeft = 0;
@@ -865,7 +865,7 @@ function arrive(i, treasure, more = 0) {
   const say = treasure || NLM.cfg().prox; // «A prop d'un punt d'interès» in the menu's settings (O-066): the card still shows
   if (say) buzz(treasure ? [200, 100, 200, 100, 400] : [250, 120, 250]);
   const t = $('toast'); popIdx = -1; t.className = 'toast';
-  t.innerHTML = (p.imgs[0] ? `<img class="t-img" src="media/${p.imgs[0]}" alt="">` : '') + `<span class="t">${treasure ? 'Tresor trobat!' : far ? `A ${fmtM(dist([me.x, me.y], [p.x, p.y]))} de tu` : 'Has arribat'}</span><h3>${treasure ? '★ ' : p.num + '. '}${esc(p.name)}</h3>${more ? `<p class="muted">I ${more} punt${more > 1 ? 's' : ''} més a prop: els tens a la llista.</p>` : ''}<div class="row"><button class="primary grow" id="tOpen">Obre la fitxa</button><button id="tClose">Continua</button></div>`;
+  t.innerHTML = (p.imgs[0] ? `<img class="t-img" src="media/${esc(p.imgs[0])}" alt="">` : '') + `<span class="t">${treasure ? 'Tresor trobat!' : far ? `A ${fmtM(dist([me.x, me.y], [p.x, p.y]))} de tu` : 'Has arribat'}</span><h3>${treasure ? '★ ' : p.num + '. '}${esc(p.name)}</h3>${more ? `<p class="muted">I ${more} punt${more > 1 ? 's' : ''} més a prop: els tens a la llista.</p>` : ''}<div class="row"><button class="primary grow" id="tOpen">Obre la fitxa</button><button id="tClose">Continua</button></div>`;
   t.hidden = false;
   $('tOpen').onclick = () => { t.hidden = true; openSheet(i); };
   $('tClose').onclick = () => { t.hidden = true; hush(); };
