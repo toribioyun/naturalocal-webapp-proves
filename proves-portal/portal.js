@@ -140,7 +140,16 @@ function routePin(x, y, col, big, icon = 'ruta') {
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
   drawIcon(icon, 0, -24, 16, '#fff'); ctx.restore();
 }
+// P6 (08/12/2026): only the tracks whose box is in view are drawn (TRK keeps every cell loaded, also the ones left behind).
+// The box [minLat, maxLat, minLon, maxLon] is worked out once per track and kept on its array.
+function trackInView(tr) {
+  let b = tr._bb;
+  if (!b) { b = [Infinity, -Infinity, Infinity, -Infinity]; for (const p of tr) { if (p[0] < b[0]) b[0] = p[0]; if (p[0] > b[1]) b[1] = p[0]; if (p[1] < b[2]) b[2] = p[1]; if (p[1] > b[3]) b[3] = p[1]; } tr._bb = b; }
+  const [x0, y0] = ll2s(b[1], b[2]), [x1, y1] = ll2s(b[0], b[3]); // top-left, bottom-right
+  return x1 >= -12 && x0 <= W + 12 && y1 >= -12 && y0 <= H + 12; // 12 px: the white edge of a thick line
+}
 function track(tr, col, on) {
+  if (!tr || !tr.length || !trackInView(tr)) return;
   ctx.beginPath(); tr.forEach((p, k) => { const [x, y] = ll2s(p[0], p[1]); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
   ctx.strokeStyle = '#fff'; ctx.lineWidth = on ? 11 : 6.5; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = on ? 6.5 : 3.5; ctx.stroke();
 }
@@ -301,7 +310,9 @@ function inView(lat, lon) {
 function syncCards() { clearTimeout(cardTimer); cardTimer = setTimeout(() => { if (W && cardsKey() !== cardKey) renderCards(); }, 150); }
 const cardsKey = () => mode + '|' + (mode === 'fav' || mode === 'dl' ? persList().filter(f => inView(f.lat, f.lon)).map(f => f.k) : mode === 'rut' ? routes().filter(i => inView(i.lat, i.lon)).map(i => i.c + '/' + i.id) : DATA.D.filter(d => inView(d.lat, d.lon)).map(d => d.c)).join(',') + '|' + !!me;
 const OUTSIDE = what => `<p class="none">Cap ${what} en aquesta part del mapa. Allunya'l o mou-lo per veure'n més.</p>`;
-const destOf = c => DATA.D.find(d => d.c === c);
+// P6 (06/12/2026): an index by folder instead of a find over DATA.D (the search called it for every item: 1.000 × 4.000)
+let DIDX = null, DIDX_OF = null;
+const destOf = c => { if (DIDX_OF !== DATA) { DIDX = new Map(DATA.D.map(d => [d.c, d])); DIDX_OF = DATA; } return DIDX.get(c); };
 const short = d => d.nc || d.n; // a park has a long name: «Montgrí» in labels and buttons
 const fmtKm = m => m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(m < 10000 ? 1 : 0).replace('.', ',') + ' km';
 function km(a, b) { const R = 6371000, r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r; const h = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
@@ -372,23 +383,43 @@ function showPop(it) {
 function hidePop() { if (!popItem && $('pop').hidden) return; popItem = null; $('pop').hidden = true; $('cards').hidden = false; draw(); }
 
 /* ---------- search ---------- */
+// P6 (06/12/2026): the folded texts of each destination and item are made once, not on every key press (the search at
+// 1.000 destinations and 4.000 routes took 1,7–1,9 s, most of it folding the same names again)
+const FOLD = new WeakMap();
+function folded(o) {
+  let f = FOLD.get(o); if (f) return f;
+  if (o.g) { const d = destOf(o.c) || {n: ''}; f = {n: fold(o.n), all: fold(o.n + ' ' + d.n + ' ' + (d.nc || '') + ' ' + (o.m || ''))}; }
+  else f = {n: fold(o.n), nn: fold(o.n + ' ' + (o.nc || '')), all: fold(o.n + ' ' + (o.nc || '') + ' ' + (o.m || []).join(' ')), m: (o.m || []).map(fold)};
+  FOLD.set(o, f); return f;
+}
+// P6 (09/12/2026): the texts are folded while the phone is idle after loading, in pieces of 400, so the first search does
+// not have to fold the 4.000 routes at once; a search before that folds what is left, as before. One collator for all
+// the sorting (localeCompare with a locale builds one on every call).
+const COLL = new Intl.Collator('ca');
+function warmSearch() {
+  const all = [...DATA.D, ...DATA.I]; let k = 0;
+  const later = window.requestIdleCallback || (f => setTimeout(() => f({timeRemaining: () => 8}), 50));
+  const step = dl => { const end = Math.min(all.length, k + 400); while (k < end && dl.timeRemaining() > 1) folded(all[k++]); if (k < all.length) later(step); };
+  later(step);
+}
 function search(q) {
   const f = fold(q.trim()); if (f.length < 2) return [];
   // a one-letter word («l» of «l'Escala», «d» of «d'Aro») matches almost anything: it counts only if it is alone
-  const all = f.split(/\s+/), words = all.some(w => w.length > 1) ? all.filter(w => w.length > 1) : all, hit = s => { const t = fold(s); return words.every(w => t.includes(w)); };
-  const starts = s => fold(s).startsWith(words[0]) ? 0 : 1;
+  const all = f.split(/\s+/), words = all.some(w => w.length > 1) ? all.filter(w => w.length > 1) : all, hit = t => words.every(w => t.includes(w));
+  const starts = t => t.startsWith(words[0]) ? 0 : 1;
   // a park is found by its name or by any of its municipalities («Torroella», «l'Escala»)
-  const towns = DATA.D.filter(d => hit(d.n + ' ' + (d.nc || '') + ' ' + (d.m || []).join(' '))).map(d => ({d, rank: starts(d.n) + (hit(d.n + ' ' + (d.nc || '')) ? 0 : 1),
-    via: hit(d.n + ' ' + (d.nc || '')) ? '' : (d.m || []).map(m => [m, words.filter(w => fold(m).includes(w)).join('').length]).sort((x, y) => y[1] - x[1]).filter(x => x[1])[0]?.[0]}));
+  const towns = DATA.D.filter(d => hit(folded(d).all)).map(d => { const F = folded(d); return {d, rank: starts(F.n) + (hit(F.nn) ? 0 : 1),
+    via: hit(F.nn) ? '' : (d.m || []).map((m, k) => [m, words.filter(w => F.m[k].includes(w)).join('').length]).sort((x, y) => y[1] - x[1]).filter(x => x[1])[0]?.[0]}; });
   // a place matches by its name or by its name and its town together («ermita mataro»); the name alone ranks first
   // a place needs at least one word of its own name: the town alone does not list all its places
-  const items = DATA.I.filter(it => hit(it.n + ' ' + destOf(it.c).n + ' ' + (destOf(it.c).nc || '') + ' ' + (it.m || '')) && words.some(w => fold(it.n).includes(w))).map(it => ({it, rank: starts(it.n) + (it.g === 'ruta' ? 0 : 0.5) + (hit(it.n) ? 0 : 2)}));
+  const items = [];
+  if (mode !== 'dest' && mode !== 'rut') for (const it of DATA.I) { const F = folded(it); if (hit(F.all) && words.some(w => F.n.includes(w))) items.push({it, rank: starts(F.n) + (it.g === 'ruta' ? 0 : 0.5) + (hit(F.n) ? 0 : 2)}); }
   // Each result in its own place (Juanjo, 23/11/2026): «Destins» lists only destinations, «Rutes» only routes (those of
   // the filter, also found by their town: «Gualba» lists the routes of Gualba). Favourites keep the whole search.
-  const byName = (a, b) => a.rank - b.rank || (a.it ? a.it.n.localeCompare(b.it.n, 'ca') : 0);
+  const byName = (a, b) => a.rank - b.rank || (a.it ? COLL.compare(a.it.n, b.it.n) : 0);
   if (mode === 'dest') return towns.sort(byName).slice(0, 40);
-  if (mode === 'rut') return routes().filter(it => hit(it.n + ' ' + destOf(it.c).n + ' ' + (destOf(it.c).nc || '') + ' ' + (it.m || ''))).map(it => ({it, rank: starts(it.n) + (hit(it.n) ? 0 : 2)})).sort(byName).slice(0, 40);
-  return [...towns.sort((a, b) => a.rank - b.rank), ...items.sort((a, b) => a.rank - b.rank || a.it.n.localeCompare(b.it.n, 'ca'))].slice(0, 40);
+  if (mode === 'rut') return routes().filter(it => hit(folded(it).all)).map(it => { const F = folded(it); return {it, rank: starts(F.n) + (hit(F.n) ? 0 : 2)}; }).sort(byName).slice(0, 40);
+  return [...towns.sort((a, b) => a.rank - b.rank), ...items.sort((a, b) => a.rank - b.rank || COLL.compare(a.it.n, b.it.n))].slice(0, 40);
 }
 // What the other mode would find, to offer it when this one finds nothing («Can Mata» in «Destins» → 2 routes)
 function otherHits(q) { const keep = mode; mode = keep === 'dest' ? 'rut' : 'dest'; const n = search(q).length; mode = keep; return n; }
@@ -442,7 +473,7 @@ async function start() {
   // view is inside it, also when its own point is out of the view after zooming in (Toribio, 23/11/2026, O-077)
   for (const d of DATA.D) d.bb = [d.lat, d.lat, d.lon, d.lon];
   for (const it of DATA.I) { const d = destOf(it.c); if (d) { d.bb[0] = Math.min(d.bb[0], it.lat); d.bb[1] = Math.max(d.bb[1], it.lat); d.bb[2] = Math.min(d.bb[2], it.lon); d.bb[3] = Math.max(d.bb[3], it.lon); } }
-  renderCards();
+  renderCards(); warmSearch();
   let v = null; try { v = JSON.parse(sessionStorage.getItem('tpnl-portal-vista')); } catch (e) {}
   await loadDownloads(); syncFavChip();
   if (location.hash === '#descarregades') { history.replaceState(null, '', location.pathname + location.search); setMode('dl', true); return; }
