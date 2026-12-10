@@ -153,7 +153,7 @@ function fotograma(t, st) {
   return () => { dibuixa(s, x, dAct); window.recordFrames = (window.recordFrames || 0) + 1; };
 }
 const nouEstat = () => ({ rumb: cam0.bearing, ultim: cam0, tAnt: 0 });
-const botons = actius => ['torna', 'baixa', 'comparteix'].forEach(id => $(id).disabled = !actius);
+const botons = actius => ['torna', 'fes', 'enllac', 'comparteix', 'desa'].forEach(id => $(id).disabled = !actius);
 
 /* Reproducció en temps real (el que es veu a la pantalla) */
 function reprodueix() {
@@ -224,31 +224,60 @@ async function videoMediaRecorder() {
   const mime = tipus.split(';')[0];
   return new File([new Blob(trossos, { type: mime })], `record-${ruta.id}-natura-local.${mime.includes('mp4') ? 'mp4' : 'webm'}`, { type: mime });
 }
-$('baixa').onclick = async () => {
+/* Record en dos passos (Juanjo, 09/12/2026; Toribio, O-162): «Fes el vídeo» i, un cop fet, «Comparteix el vídeo».
+ * No es pot fer i compartir d'una tirada: el mòbil només obre el full de compartir just després d'un toc,
+ * i el vídeo triga un parell de minuts a fer-se. */
+const esIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const potCompartirVideo = () => !!(video && navigator.canShare && navigator.canShare({ files: [video] }));
+const textRecord = () => {
+  const url = (ruta.urlApp || ruta.url) + '?utm_source=record&utm_medium=compartir&utm_campaign=ruta-' + ruta.id;
+  // text del Juanjo (04/12/2026)
+  return `Aquí tens el meu record de la ${ruta.name} amb Natura Local. Si la vols fer tu també, clica aquest enllaç: ${url}`;
+};
+function pas2() {                 // el vídeo ja està fet: canvien els botons
+  const comp = potCompartirVideo();
+  $('fes').hidden = true;
+  $('comparteix').hidden = !comp;
+  $('desa').hidden = false;
+  $('desa').className = comp ? 'r-sec' : 'r-pri';
+  $('enllac').hidden = comp;      // si no es pot compartir el vídeo, almenys l'enllaç
+  $('enllac').textContent = "Comparteix l'enllaç";
+}
+$('fes').onclick = async () => {
   if (reproduint) return;
   reproduint = true; botons(false);
   estat('Fent el vídeo… no tanquis la pantalla.');
   try { video = await videoWebCodecs(); } catch (e) { console.error(e); video = null; }
   if (!video) { estat('Gravant el vídeo… no tanquis la pantalla.'); try { video = await videoMediaRecorder(); } catch (e) { console.error(e); video = null; } }
   reproduint = false; botons(true);
-  if (!video) { estat("Aquest navegador no pot fer el vídeo. Pots compartir l'enllaç amb «Comparteix»."); return; }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(video); a.download = video.name;
-  document.body.appendChild(a); a.click(); a.remove();
-  // Juanjo (04/12/2026) no entenia «Si no s'ha baixat sol…». A l'iPhone el vídeo no va a una carpeta: es desa des de «Comparteix».
+  if (!video) { estat("Aquest navegador no pot fer el vídeo. Pots compartir l'enllaç de la ruta."); return; }
   const mb = (video.size / 1048576).toFixed(1).replace('.', ',');
-  estat(/iP(hone|ad|od)/.test(navigator.userAgent)
-    ? `Vídeo fet (${mb} MB). Per desar-lo a les teves fotos, prem «Comparteix» i tria «Desa el vídeo».`
-    : `Vídeo baixat (${mb} MB): el trobaràs a la carpeta de baixades.`);
+  pas2();
+  estat(potCompartirVideo()
+    ? `Vídeo fet (${mb} MB). Ja el pots compartir o desar al mòbil.`
+    : `Vídeo fet (${mb} MB). Desa'l al mòbil i després el podràs enviar.`);
 };
-$('comparteix').onclick = async () => {
-  const url = (ruta.urlApp || ruta.url) + '?utm_source=record&utm_medium=compartir&utm_campaign=ruta-' + ruta.id;
-  // text del Juanjo (04/12/2026)
-  const textC = `Aquí tens el meu record de la ${ruta.name} amb Natura Local. Si la vols fer tu també, clica aquest enllaç: ${url}`;
+async function comparteix(ambVideo) {
+  const textC = textRecord();
   try {
-    if (video && navigator.canShare && navigator.canShare({ files: [video] })) await navigator.share({ files: [video], title: ruta.name, text: textC });
+    if (ambVideo && potCompartirVideo()) await navigator.share({ files: [video], title: ruta.name, text: textC });
     else if (navigator.share) await navigator.share({ title: ruta.name, text: textC });
     else { await navigator.clipboard.writeText(textC); avis("Enllaç copiat. Enganxa'l on vulguis."); }
   } catch (e) { if (e.name !== 'AbortError') avis("No s'ha pogut compartir des d'aquest navegador."); }
+}
+$('comparteix').onclick = () => comparteix(true);
+$('enllac').onclick = () => comparteix(false);
+$('desa').onclick = async () => {
+  if (!video) return;
+  // A l'iPhone el vídeo no va a cap carpeta: el full de compartir té «Desa el vídeo» (va a Fotos).
+  if (esIOS && potCompartirVideo()) {
+    try { await navigator.share({ files: [video] }); }
+    catch (e) { if (e.name !== 'AbortError') avis("No s'ha pogut desar des d'aquest navegador."); }
+    return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(video); a.download = video.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  estat('Vídeo desat: el trobaràs a la carpeta de baixades.');
 };
 window.comparteixRecord = $('comparteix').onclick;
 $('torna').onclick = () => reprodueix();

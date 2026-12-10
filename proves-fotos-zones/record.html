@@ -25,6 +25,7 @@
   .rec-nota{max-width:520px;font-size:14px;opacity:.75;text-align:center;margin:10px 0 0}
   .rec-estat{font-size:15px;margin-top:8px;min-height:18px;text-align:center}
   button:disabled{opacity:.45}
+  .rec-botons button[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -42,10 +43,12 @@
   <div class="rec-estat" id="estat" role="status"></div>
   <div class="rec-botons">
     <button type="button" id="torna" class="r-sec" disabled>▶ Torna-ho a veure</button>
-    <button type="button" id="baixa" class="r-pri" disabled>Baixa el vídeo</button>
-    <button type="button" id="comparteix" class="r-sec" disabled>Comparteix</button>
+    <button type="button" id="fes" class="r-pri" disabled>Fes el vídeo</button>
+    <button type="button" id="enllac" class="r-sec" disabled>Comparteix només l'enllaç</button>
+    <button type="button" id="comparteix" class="r-pri" hidden>Comparteix el vídeo</button>
+    <button type="button" id="desa" class="r-sec" hidden>Desa'l al mòbil</button>
   </div>
-  <p class="rec-nota">El record es fa al teu mòbil amb les teves fotos d'aquesta ruta, publicades o no, i amb les dels punts d'interès. No s'envia enlloc fins que tu el comparteixes. Baixar el vídeo és experimental: pot no funcionar en tots els mòbils.</p>
+  <p class="rec-nota">El record es fa al teu mòbil amb les teves fotos d'aquesta ruta, publicades o no, i amb les dels punts d'interès. No s'envia enlloc fins que tu el comparteixes. Fer el vídeo triga un parell de minuts i és experimental: pot no funcionar en tots els mòbils.</p>
 </div>
 <div id="avis" class="avis" role="status" hidden></div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
