@@ -96,6 +96,23 @@ function snap(p) {
   }
   return best;
 }
+// Battery O-166 (reattach): between a0 and a1 metres along the track, the stretches that pass within TRACK_M of p;
+// of them, the first one along (on an out-and-back route, the way out, not the way back), and in it the nearest point.
+function snapRange(p, a0, a1) {
+  let best = null, run = false, runA = 0;
+  for (let i = 1; i < TR.length; i++) {
+    if (CUM[i] < a0) continue;
+    if (CUM[i - 1] > a1) break;
+    const a = TR[i - 1], b = TR[i], dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1, L = Math.sqrt(L2);
+    const t0 = Math.max(0, (a0 - CUM[i - 1]) / L), t1 = Math.min(1, (a1 - CUM[i - 1]) / L);
+    let t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2; t = Math.max(t0, Math.min(t1, t));
+    const q = [a[0] + t * dx, a[1] + t * dy], d = dist(p, q);
+    if (run && CUM[i - 1] > runA + 3 * TRACK_M) break; // a reading is close to one stretch, not to the way back
+    if (d <= TRACK_M) { if (!run) runA = CUM[i - 1] + t * L; run = true; if (!best || d < best.off) best = {off: d, along: CUM[i - 1] + t * L}; }
+    else if (run) break; // the first stretch is over
+  }
+  return best;
+}
 // Point (and elevation) at a distance along the track.
 // Climb done up to each track point. Small ups and downs (< 5 m) are noise of the elevation data and are not added.
 let UP = [];
@@ -190,7 +207,7 @@ async function checkOffline() {
   log(`Fitxers guardats: ${have}/${files.length}` + (est ? ` · espai usat ${(est.usage / 1e6).toFixed(1)} MB` : '') + ` · guardat persistent: ${persisted ? 'sí' : 'no'}`);
   $('offBar').style.width = (100 * have / files.length) + '%';
   if (have === files.length) {
-    setOff(true, 'Tot guardat al mòbil: ja pots posar el mode avió.');
+    setOff(true, 'Tot guardat al mòbil. Sense cobertura, el mode avió estalvia bateria: posa’l quan el GPS ja t’hagi trobat. Per trucar al 112, treu-lo.'); // O-166 (P3)
     NLM.markDownloaded(RID, {n: D.route.name, d: D.route.backName || '', href: SELF, foto: D.route.imgs[0] ? SELF + 'media/' + D.route.imgs[0] : '', mb: D.route.mediaMB});
     $('dlBtn').textContent = 'Torna a descarregar';
     $('offBox').querySelector('.muted').hidden = true;
@@ -495,13 +512,15 @@ function s2w(sx, sy) {
   return [(d * X - c * Y) / det, (-b * X + a * Y) / det];
 }
 // Ortho tiles: loaded on demand (the service worker serves saved ones offline).
-const tiles = new Map();
+const tiles = new Map(), TILES_MAX = 300; // O-166: memory limit, the oldest go first
 function tile(z, x, y, urlOf = ORTO_URL) {
   const url = urlOf(z, x, y); let t = tiles.get(url);
+  if (t) { tiles.delete(url); tiles.set(url, t); } // most recently used last (O-166)
   if (!t) {
     t = {img: new Image(), ok: false, bad: false}; t.img.crossOrigin = 'anonymous';
     t.img.onload = () => { t.ok = true; draw(); }; t.img.onerror = () => { t.bad = true; };
     t.img.src = url; tiles.set(url, t);
+    if (tiles.size > TILES_MAX) for (const k of tiles.keys()) { if (tiles.size <= TILES_MAX) break; tiles.delete(k); }
   }
   return t;
 }
@@ -635,7 +654,7 @@ function setFollow(v) { follow = v; $('meBtn').setAttribute('aria-pressed', v); 
 $('meBtn').onclick = () => { if (!me) { fitRoute(); return; } setFollow(!follow); };
 $('rotBtn').onclick = async () => {
   headingUp = !headingUp; $('rotBtn').setAttribute('aria-pressed', headingUp);
-  if (headingUp && !simTimer) await startCompass(); else if (!headingUp) { view.rot = 0; draw(); }
+  rotH = null; if (headingUp && !simTimer) { await startCompass(); applyRot(); } else if (!headingUp) { view.rot = 0; draw(); }
 };
 $('layerBtn').onclick = () => {
   ortho = !ortho; $('layerBtn').setAttribute('aria-pressed', ortho); $('layerBtn').textContent = ortho ? 'Mapa' : 'Orto';
@@ -716,10 +735,11 @@ $('profMode').onclick = e => {
   drawProfile(); log('Gràfica: ' + btn.textContent);
 };
 function drawProfile() {
-  if (!ELE.length || $('profBox').hidden || !$('profBox').open) return;
+  if (!ELE.length || $('profBox').hidden || !$('profBox').open || document.hidden) return;
   const r = pc.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
   if (!r.width) return;
-  pc.width = r.width * dpr; pc.height = r.height * dpr;
+  const pw = Math.round(r.width * dpr), ph = Math.round(r.height * dpr); // O-166: resize only when it changes
+  if (pc.width !== pw) pc.width = pw; if (pc.height !== ph) pc.height = ph;
   const g = pc.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const w = r.width, h = r.height, L = 44, B = 16, T = 8;
   const [a, b] = profRange();
@@ -770,6 +790,19 @@ function profSummary() {
 
 /* ---------- position: GPS or simulation ---------- */
 let started = false, me = null, heading = null, walked = 0, gpsWatch = null, simTimer = null, maxAlong = 0;
+// O-166: reattach after a gap (camera, WhatsApp, screen off). The 120 m window stays; it only widens after 30 s without
+// a good reading, to what can be walked (6 m/s, 3 h at most), and needs two readings in a row that agree.
+const REATTACH_S = 30, REATTACH_V = 6;
+let lastProgT = 0, pendJump = null, lastPaint = null;
+function jumpTo(nou) {
+  const from = maxAlong; let n = 0;
+  maxAlong = nou;
+  for (const p of POIS) {
+    if (isTreasure(p) || p.along >= nou - NEAR_M) continue; // treasures are to be found, not skipped
+    if (!notified.has(p.id)) { notified.add(p.id); if (!isInfo(p)) { visited.add(p.id); n++; } }
+  }
+  log(`Tram saltat: ${Math.round(nou - from)} m, ${n} punts`);
+}
 const visited = new Set(), found = new Set(), notified = new Set();
 function onPosition(lat, lon, acc, gpsHeading, src) {
   const [x, y] = toXY(lat, lon);
@@ -782,8 +815,16 @@ function onPosition(lat, lon, acc, gpsHeading, src) {
   checkOffRoute(s.off, acc || 5);
   // progress only advances when close to the track, and never jumps more than 120 m at once
   if (s.off <= TRACK_M) {
-    if (!started) { started = true; maxAlong = s.along; } // first fix: start counting from where you join the route
-    else if (s.along >= maxAlong - 30 && s.along <= maxAlong + 120) maxAlong = Math.max(maxAlong, s.along);
+    const now = Date.now();
+    if (!started) { started = true; maxAlong = s.along; lastProgT = now; } // first fix: start counting from where you join the route
+    else if (s.along >= maxAlong - 30 && s.along <= maxAlong + 120) { maxAlong = Math.max(maxAlong, s.along); lastProgT = now; pendJump = null; }
+    else if (src !== 'sim' && now - lastProgT >= REATTACH_S * 1000) {
+      const secs = Math.min(10800, (now - lastProgT) / 1000), r = snapRange([x, y], maxAlong - 30, maxAlong + 120 + REATTACH_V * secs);
+      if (!r) pendJump = null;
+      else if (r.along >= maxAlong - 30 && r.along <= maxAlong + 120) { maxAlong = Math.max(maxAlong, r.along); lastProgT = now; pendJump = null; }
+      else if (pendJump != null && r.along >= pendJump - 30 && r.along <= pendJump + 120) { jumpTo(r.along); lastProgT = now; pendJump = null; }
+      else pendJump = r.along;
+    }
   }
   walked = maxAlong;
   $('progBar').style.width = (100 * walked / TOTAL) + '%';
@@ -806,7 +847,11 @@ function onPosition(lat, lon, acc, gpsHeading, src) {
     hits.slice(1).forEach(h => log((h[3] === 'tre' ? 'Tresor: ' : h[3] === 'info' ? 'Indicació: ' : 'Arribada: ') + POIS[h[2]].name + ' (alhora)'));
   }
   updateNext(nextI, nd); updateTreasures(); drawProfile();
-  if (follow) centreOn(x, y); else draw();
+  // O-166: no repaint for GPS jitter (less than 1.5 px, same accuracy, heading and off-route state, no arrival)
+  const offNow = $('offroute').hidden, lp = lastPaint, hd = heading == null ? null : heading;
+  const still = lp && src === 'gps' && !hits.length && lp.off === offNow && dist([lp.x, lp.y], [x, y]) * view.s < 1.5 && Math.abs(lp.acc - me.acc) < 2
+    && (hd == null ? lp.h == null : lp.h != null && Math.abs(((hd - lp.h + 540) % 360) - 180) < 2);
+  if (!still) { lastPaint = {x, y, acc: me.acc, h: hd, off: offNow}; if (follow) centreOn(x, y); else draw(); }
   if (src === 'gps') $('gpsNote').textContent = `GPS: precisió ±${Math.round(acc)} m · a ${Math.round(s.off)} m del track`;
 }
 // A point set back from the track would never be reached: it fires when passing the closest spot of the route.
@@ -840,7 +885,7 @@ function updateNext(i, d) {
   else { const p = POIS[i]; badge = isTreasure(p) ? '★' : p.num; name = p.name; txt = isNaN(d) ? 'Primer punt' : 'Punt més proper · ' + fmtM(d); $('nextBtn').dataset.i = i; }
   $('nBadge').textContent = $('mBadge').textContent = badge;
   const ph = i >= 0 && POIS[i].imgs[0]; // design A: the next stop's photo in the panel, its number on it
-  $('nBadge').classList.toggle('photo', !!ph); $('nBadge').dataset.n = badge; $('nBadge').style.backgroundImage = ph ? `url("media/${ph}")` : '';
+  $('nBadge').classList.toggle('photo', !!ph); $('nBadge').dataset.n = badge; const bg = ph ? `url("media/${ph}")` : ''; if ($('nBadge').dataset.bg !== bg) { $('nBadge').dataset.bg = bg; $('nBadge').style.backgroundImage = bg; }
   renderSegs(i);
   $('nName').textContent = $('mName').textContent = name;
   $('nDist').textContent = $('mDist').textContent = txt;
@@ -848,10 +893,11 @@ function updateNext(i, d) {
 // Design A: one bar per point of interest on top of the map, like the stories (a single bar when there are more than 12).
 function renderSegs(next) {
   const pts = POIS.filter(p => !isInfo(p)), many = pts.length > 12, el = $('segs');
-  if (!pts.length) { el.innerHTML = ''; return; }
+  if (!pts.length) { el.innerHTML = ''; el.dataset.h = ''; return; }
   const fill = (from, to) => Math.max(0, Math.min(1, (walked - from) / Math.max(1, to - from)));
   const parts = many ? [fill(0, TOTAL)] : pts.map((p, k) => visited.has(p.id) || found.has(p.id) ? 1 : POIS[next] === p ? fill(k ? pts[k - 1].along : 0, p.along) : 0);
-  el.innerHTML = parts.map(f => `<i><b style="width:${Math.round(f * 100)}%"></b></i>`).join('');
+  const html = parts.map(f => `<i><b style="width:${Math.round(f * 100)}%"></b></i>`).join('');
+  if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; } // O-166: only when it changes
 }
 $('nextBtn').onclick = () => { const i = $('nextBtn').dataset.i; if (i != null) openSheet(+i); };
 function showClimb() {
@@ -887,7 +933,12 @@ function stopGps() { // leaving the navigation (audit 23/11/2026): no positions,
   if (wake) { wake.release().catch(() => {}); wake = null; }
 }
 async function keepAwake() { try { if ('wakeLock' in navigator) { wake = await navigator.wakeLock.request('screen'); log('Pantalla sempre encesa: sí'); } } catch (e) { log('Pantalla sempre encesa: no (' + e.message + ')'); } }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !$('nav').hidden && (gpsWatch != null || simTimer)) keepAwake(); });
+const saver = () => !!NLM.cfg().estalvi; // «Estalvi de bateria» (O-166, P2): the screen may turn off; not in the simulation
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !$('nav').hidden && (simTimer || (gpsWatch != null && !saver()))) keepAwake(); });
+addEventListener('tpnlcfg', () => {
+  if ($('nav').hidden || gpsWatch == null || simTimer) return;
+  if (saver()) { if (wake) { wake.release().catch(() => {}); wake = null; } log('Estalvi de bateria: sí'); } else { keepAwake(); log('Estalvi de bateria: no'); }
+});
 $('gpsBtn').onclick = () => {
   unlockAudio();
   if (gpsWatch != null) { navigator.geolocation.clearWatch(gpsWatch); gpsWatch = null; $('gpsBtn').textContent = 'Activa el GPS'; return; }
@@ -898,7 +949,8 @@ $('gpsBtn').onclick = () => {
     g => onPosition(g.coords.latitude, g.coords.longitude, g.coords.accuracy, g.coords.heading, 'gps'),
     err => { $('gpsNote').textContent = 'GPS: ' + ({1: 'permís denegat. Activa la ubicació per a aquesta web.', 2: 'sense senyal.', 3: 'temps esgotat, continua buscant…'}[err.code] || err.message); log('GPS error ' + err.code + ': ' + err.message); },
     {enableHighAccuracy: true, maximumAge: 2000, timeout: 20000});
-  $('gpsBtn').textContent = 'Atura el GPS'; keepAwake(); setFollow(true); log('GPS activat');
+  $('gpsBtn').textContent = 'Atura el GPS'; setFollow(true); log('GPS activat');
+  if (saver()) $('gpsNote').textContent = 'Estalvi de bateria activat: la pantalla s’apagarà sola i no sentiràs els avisos.'; else keepAwake();
 };
 // Simulation: walks the track by itself (to feel the route from home). Speed ×1 (walking), ×4 or ×10.
 const SPEEDS = [1, 4, 10];
@@ -940,19 +992,35 @@ async function startCompass() {
     }
   } catch (e) { log('Brúixola: ' + e.message); }
   if (compassOn) return; compassOn = true;
-  const onOri = e => {
-    let h = e.webkitCompassHeading != null ? e.webkitCompassHeading : (e.absolute && e.alpha != null ? 360 - e.alpha : null);
-    if (h == null) return; heading = h;
-    if (headingUp) { view.rot = h * Math.PI / 180; draw(); }
-  };
-  addEventListener('deviceorientationabsolute', onOri); addEventListener('deviceorientation', onOri);
+  // O-166: one event only (the absolute one where it exists; iPhone: deviceorientation with webkitCompassHeading),
+  // and with heading-up at most one repaint every 66 ms and only for a turn of 2° or more; the last value always ends up applied.
+  oriEv = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
+  addEventListener(oriEv, onOri);
   log('Brúixola activada');
+}
+let oriEv = null, rotT = 0, rotH = null, rotTimer = null;
+function applyRot() {
+  rotTimer = null; if (!headingUp || heading == null) return;
+  if (rotH != null && Math.abs(((heading - rotH + 540) % 360) - 180) < 2) return;
+  rotH = heading; rotT = performance.now(); view.rot = heading * Math.PI / 180; draw();
+}
+function onOri(e) {
+  const h = e.webkitCompassHeading != null ? e.webkitCompassHeading : (e.absolute && e.alpha != null ? 360 - e.alpha : null);
+  if (h == null) return; heading = h;
+  if (!headingUp) return;
+  const wait = 66 - (performance.now() - rotT);
+  if (wait <= 0) applyRot(); else if (!rotTimer) rotTimer = setTimeout(applyRot, wait);
+}
+function stopCompass() { // leaving the navigation: no sensor running in the background (O-166)
+  if (compassOn && oriEv) removeEventListener(oriEv, onOri);
+  compassOn = false; oriEv = null; clearTimeout(rotTimer); rotTimer = null; rotH = null;
+  if (headingUp) { headingUp = false; $('rotBtn').setAttribute('aria-pressed', false); view.rot = 0; }
 }
 
 /* ---------- screens ---------- */
 function show(nav) {
   $('home').hidden = nav; $('nav').hidden = !nav;
-  if (nav) { resize(); if (!me) fitRoute(); drawProfile(); } else { if ($('nav').classList.contains('full')) setFull(false); stopSim(); hush(); stopGps(); checkOffline(); }
+  if (nav) { resize(); if (!me) fitRoute(); drawProfile(); } else { if ($('nav').classList.contains('full')) setFull(false); stopSim(); hush(); stopGps(); stopCompass(); checkOffline(); }
 }
 $('startBtn').onclick = () => { unlockAudio(); speak('', true); show(true); history.pushState({nav: 1}, ''); }; // speak(''): unlocks the voice on iPhone
 $('backBtn').onclick = () => history.back();

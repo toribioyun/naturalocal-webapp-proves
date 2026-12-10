@@ -14,7 +14,7 @@ const NLM = (() => {
   const get = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-  const cfg = () => ({lang: 'ca', off: true, prox: true, so: true, vib: true, ...get(CFG, {})});
+  const cfg = () => ({lang: 'ca', off: true, prox: true, so: true, vib: true, estalvi: false, ...get(CFG, {})});
   const setCfg = (k, v) => { const c = cfg(); c[k] = v; put(CFG, c); };
   let ROOT = './', onFavMap = null, el = null, view = 'main', onDlMap = null;
 
@@ -186,6 +186,7 @@ html:not([lang=ca]) .facts{grid-template-columns:repeat(2,1fr)} /* other languag
         ${sw('off', 'Fora de ruta', 'Avisa quan t’allunyes de la ruta')}${sw('prox', 'A prop d’un punt d’interès', 'Avisa en arribar a cada punt de la ruta')}
         ${sw('so', 'So', 'Fa sonar els avisos')}${sw('vib', 'Vibració', vib ? 'Fa vibrar el mòbil amb els avisos' : 'L’iPhone no deixa vibrar des d’una web.', !vib)}
         <p class="mn-note">${T('Els avisos funcionen mentre la ruta és oberta a la pantalla.')}</p>
+        <h3 class="mn-sec">${T('Bateria')}</h3>${sw('estalvi', 'Estalvi de bateria', 'La pantalla s’apagarà sola. Amb la pantalla apagada no sentiràs cap avís, tampoc el de fora de ruta. Obre l’app per veure on ets.')}
         <h3 class="mn-sec">${T('Idioma')}</h3><div class="mn-lang">${LANGS.map(([k, n]) => `<button data-lang="${k}" aria-pressed="${k === c.lang}">${n}</button>`).join('')}</div>
         <p class="mn-note">${T('Els textos de les rutes i dels llocs surten en català fins que estiguin traduïts.')}</p></div>`;
     }
