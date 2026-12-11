@@ -3,7 +3,8 @@
    genera.py només afegeix aquest fitxer a les rutes que porten `route.videoguia` a data.json; les altres no el carreguen.
    Va després d'app.js (script clàssic): en fa servir les funcions globals i en substitueix dues, arrive i mediaList.
    - Inici: la guia (foto i avís d'IA), els idiomes com a botons i «Coneix la mestra». Un idioma pot tenir només la presentació
-     (`presentacions` a data.json, estat 'p'; demo per a Platja d'Aro, O-171, 11/12/2026): en triar-lo, la mestra es presenta en aquell idioma.
+     (`presentacions` a data.json, estat 'p'; demo per a Platja d'Aro, O-171, 11/12/2026): en triar-lo, la mestra es presenta en aquell idioma,
+     i les parades amb `videoIdiomes` també es veuen en aquell idioma.
    - «Comença» i «Prova-la des de casa» passen primer per la presentació, la primera vegada.
    - En arribar a una parada, «▶ Mira el vídeo» l'obre a pantalla completa; la simulació s'atura i continua quan s'acaba.
    - La descàrrega inclou també la presentació i la foto de la guia. */
@@ -34,6 +35,7 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   let VG = null, seenIntro = false, lang = 'ca';
   const intro = () => (VG.presentacions && VG.presentacions[lang]) || VG.presentacio; // presentació en l'idioma triat
+  const stopVideo = p => (p.videoIdiomes && p.videoIdiomes[lang]) || p.video[0];      // vídeo de la parada en l'idioma triat, si n'hi ha
 
   // Full-screen player. With a tap behind it (iPhone needs one to start with sound), it starts by itself.
   function play(src, title, done) {
@@ -62,19 +64,19 @@
     t.innerHTML = (p.imgs[0] ? `<img class="t-img" src="media/${esc(p.imgs[0])}" alt="">` : '') + `<span class="t">Has arribat · ${esc(p.theme || 'Parada ' + p.num)}</span><h3>${esc(p.name)}</h3>
       <p>${esc(VG.guia)} t'ho explica en un vídeo.</p><div class="row"><button class="primary grow" id="tOpen">▶ Mira el vídeo</button><button id="tClose">Després, continua caminant</button></div>`;
     t.hidden = false;
-    $('tOpen').onclick = () => { t.hidden = true; play(p.video[0], p.name); };
+    $('tOpen').onclick = () => { t.hidden = true; play(stopVideo(p), p.name); };
     $('tClose').onclick = () => { t.hidden = true; hush(); };
     log('Arribada (videoguia): ' + p.name);
   };
   showTts = () => { $('shActions').innerHTML = ''; }; // the stop's video is the guide's voice: no phone read-out on top of it
   const baseList = mediaList;
-  mediaList = () => { const g = D.route.videoguia; return [...new Set([...baseList(), 'media/' + g.presentacio, ...Object.values(g.presentacions || {}).map(f => 'media/' + f), 'media/' + g.foto])]; };
+  mediaList = () => { const g = D.route.videoguia; return [...new Set([...baseList(), 'media/' + g.presentacio, ...Object.values(g.presentacions || {}).map(f => 'media/' + f), ...POIS.flatMap(p => Object.values(p.videoIdiomes || {})).map(f => 'media/' + f), 'media/' + g.foto])]; };
 
   function setup() {
     VG = D.route.videoguia;
     document.body.classList.add('vg');
     // idiomes: [codi, nom, estat]; estat true = tota la guia, 'p' = només la presentació (demo, O-171), false = properament
-    const etiq = (k, on) => !on ? 'Properament' : on === 'p' ? 'Presentació' : (k === lang ? 'Triat' : 'Tota la guia');
+    const etiq = (k, on) => !on ? 'Properament' : on === 'p' ? 'Mostra' : (k === lang ? 'Triat' : 'Tota la guia');
     const langs = VG.idiomes.map(([k, n, on]) => `<button type="button" data-l="${k}" ${on ? `aria-pressed="${k === lang}"` : 'disabled'}>${esc(n)}<small>${etiq(k, on)}</small></button>`).join('');
     ($('startBtn').closest('.cta') || $('startBtn')).insertAdjacentHTML('beforebegin', `
       <div class="vg-guide"><img src="media/${esc(VG.foto)}" alt=""><div><strong>Amb ${esc(VG.guia.toLowerCase())} de l'escola del castell</strong>
@@ -89,7 +91,10 @@
       const it = VG.idiomes.find(i => i[0] === lang), note = $('vgLnote');
       note.hidden = it[2] !== 'p';
       const nom = {es: 'castellà', en: 'anglès', fr: 'francès'}[lang] || it[1];
-      note.textContent = `Per a aquesta demostració, només la presentació de la mestra és en ${nom}. Les parades són en català; en una videoguia real, també serien en ${nom}.`;
+      const fetes = POIS.filter(p => p.videoIdiomes && p.videoIdiomes[lang]).map(p => p.name);
+      note.textContent = fetes.length
+        ? `Per a aquesta demostració, la presentació de la mestra i la parada «${fetes.join('», «')}» són en ${nom}. Les altres parades són en català; en una videoguia real, totes serien en ${nom}.`
+        : `Per a aquesta demostració, només la presentació de la mestra és en ${nom}. Les parades són en català; en una videoguia real, també serien en ${nom}.`;
       log('Videoguia: idioma ' + lang);
     };
     $('vgIntro').onclick = () => { unlockAudio(); seenIntro = true; play(intro(), 'Presentació'); };
