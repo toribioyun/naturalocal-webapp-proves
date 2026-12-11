@@ -2,7 +2,7 @@
 // Els fitxers de les guies són a guies/<id>/arxius/ i no a media/: així el service worker de l'arrel del lloc
 // (ruta del Parc de Mataró), que desa tot el que passa per /media/, no se'ls queda (11/12/2026).
 // Còpia de la lògica de portal/codi/ruta/sw.js: primer la memòria cau, i les peticions Range (àudio i vídeo) des del fitxer sencer.
-const VERSION = 'ag-20261211a';
+const VERSION = 'ag-20261211b';
 const SHELL = 'ag-shell-' + VERSION, MEDIA = 'ag-media';
 const SHELL_FILES = ['./', 'index.html', 'app.js', 'style.css', 'manifest.webmanifest', 'logo.svg', 'icon-192.png',
   'fonts/raleway-latin.woff2', 'fonts/raleway-latin-ext.woff2', 'guies.json'];
@@ -16,6 +16,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
+  if (url.pathname.includes('/ra-salacot/')) return; // proves de RA: pàgines a part, fora de la memòria de l'audioguia
   e.respondWith((async () => {
     const isShell = req.mode === 'navigate' || /\/(index\.html|app\.js|style\.css)$/.test(url.pathname);
     if (isShell) { // l'app: primer la xarxa (per tenir la versió nova), i la còpia si no hi ha connexió

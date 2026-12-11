@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Posa't el salacot · prova de RA · Natura Local</title>
+<!-- Prova tècnica de RA de cara (O-172, 11/12/2026). MindAR (MIT) + three.js. Tot passa al mòbil: la càmera no envia res. -->
+<script type="importmap">{"imports":{
+  "three":"https://unpkg.com/three@0.147.0/build/three.module.js",
+  "three/addons/":"https://unpkg.com/three@0.147.0/examples/jsm/",
+  "mindar-face-three":"https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-face-three.prod.js"}}</script>
+<style>
+  html,body{margin:0;height:100%;background:#1e1813;color:#fff;font-family:system-ui,Arial,sans-serif;overflow:hidden}
+  #ar{position:fixed;inset:0}
+  .barra{position:fixed;left:0;right:0;padding:10px 14px;display:flex;gap:10px;align-items:center;z-index:5}
+  .dalt{top:0;background:linear-gradient(#000a,#0000);font-size:14px}
+  .baix{bottom:0;flex-direction:column;background:linear-gradient(#0000,#000c);padding-bottom:max(14px,env(safe-area-inset-bottom))}
+  button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 20px;background:#e9bc00;color:#322820}
+  button.sec{background:#fff;color:#322820}
+  .fila{display:flex;gap:10px;align-items:center;width:100%;justify-content:center}
+  label{font-size:12px;display:flex;gap:6px;align-items:center}
+  input[type=range]{width:110px}
+  #inici{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;padding:24px;text-align:center;background:#1e1813}
+  #inici h1{margin:0;font-size:26px;color:#e9bc00}
+  #inici p{margin:0;max-width:34em;line-height:1.45}
+  .petit{font-size:12px;opacity:.8}
+  #foto{position:fixed;inset:0;z-index:10;background:#000e;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+  #foto img{max-width:100%;max-height:72vh;border-radius:10px}
+  #estat{font-size:13px}
+</style>
+</head>
+<body>
+<div id="inici">
+  <h1>Posa't el salacot</h1>
+  <p>La fàbrica de suro de Palafrugell no feia només taps: cap al 1906 ja feia paper de suro i, cap al 1910, salacots, els cascos que protegien del sol.</p>
+  <p>Toca el botó, mira la càmera i posa-te'l.</p>
+  <button id="go">▶ Obre la càmera</button>
+  <p class="petit">La càmera no envia res: tot passa dins del mòbil.<br>Prova tècnica · model 3D provisional fet amb codi.</p>
+</div>
+<div id="ar"></div>
+<div class="barra dalt"><span id="estat">Busco la cara…</span></div>
+<div class="barra baix">
+  <div class="fila">
+    <label>Mida <input id="mida" type="range" min="0.7" max="1.4" step="0.02" value="1"></label>
+    <label>Alçada <input id="alt" type="range" min="-0.06" max="0.08" step="0.005" value="0.01"></label>
+  </div>
+  <div class="fila"><button id="dispara">📷 Fes la foto</button></div>
+  <div class="petit">Imatge amb realitat augmentada · Museu del Suro · Palafrugell (demo)</div>
+</div>
+<div id="foto"><img id="fotoimg" alt="La teva foto amb el salacot"><div class="fila"><a id="baixa" download="salacot.jpg"><button>Desa la foto</button></a><button class="sec" id="tanca">Torna</button></div></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MindARThree } from 'mindar-face-three';
+
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+let mindar, hat, fit = null;   // fit: unitats de MindAR per metre, calculat de l'amplada de la cara
+
+$('go').onclick = async () => {
+  $('go').disabled = true; $('go').textContent = 'Carregant…';
+  try {
+    mindar = new MindARThree({ container: $('ar'), uiLoading: 'no', uiScanning: 'no', uiError: 'no' });
+    const { renderer, scene, camera } = mindar;
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x665544, 1.1));
+    const sol = new THREE.DirectionalLight(0xffffff, 0.8); sol.position.set(0.3, 1, 0.6); scene.add(sol);
+    const cara = mindar.addFaceMesh();                     // invisible: només per mesurar la cara i tapar
+    cara.material = new THREE.MeshBasicMaterial({ colorWrite: false }); cara.renderOrder = 0;
+    const anc = mindar.addAnchor(10);                       // punt 10: dalt del front
+    hat = (await new GLTFLoader().loadAsync('salacot.glb')).scene;
+    hat.traverse(o => { if (o.isMesh) o.renderOrder = 1; });
+    hat.visible = false; anc.group.add(hat);
+    await mindar.start();
+    $('inici').remove();
+    renderer.setAnimationLoop(() => {
+      if (!fit) {
+        const p = cara.geometry.attributes.position;
+        if (p && p.count) { cara.geometry.computeBoundingBox(); const w = cara.geometry.boundingBox.max.x - cara.geometry.boundingBox.min.x;
+          if (w > 0) fit = w / 0.145; }                    // una cara adulta fa ≈ 14,5 cm d'ample
+      }
+      if (fit) {
+        const k = fit * (+$('mida').value) * (+q.get('s') || 1);
+        hat.scale.setScalar(k);
+        hat.position.set(0, (+$('alt').value + 0.012) * fit, -0.075 * fit);   // enrere, cap al centre del cap
+        hat.rotation.set(-0.18, 0, 0);
+      }
+      hat.visible = anc.visible && !!fit;
+      $('estat').textContent = hat.visible ? 'Ja el portes! Fes la foto.' : 'Busco la cara… mira la càmera';
+      renderer.render(scene, camera);
+    });
+  } catch (err) {
+    $('go').disabled = false; $('go').textContent = '▶ Torna-ho a provar';
+    alertBox('No s\'ha pogut obrir la càmera (' + ((err && (err.name || err.message)) || 'sense permís o sense càmera') + '). Dona permís a la càmera i torna-ho a provar, o mira el salacot damunt la taula.');
+    const a = document.createElement('a'); a.href = 'taula.html'; a.innerHTML = '<button class="sec">Veure\'l damunt la taula</button>'; $('inici')?.appendChild(a);
+  }
+};
+
+function alertBox(t) { const p = document.createElement('p'); p.textContent = t; p.style.color = '#ffb3a0'; $('inici')?.appendChild(p); }
+
+$('dispara').onclick = () => {
+  const { renderer, scene, camera } = mindar; const v = mindar.video; const gl = renderer.domElement;
+  const W = gl.clientWidth, H = gl.clientHeight, c = document.createElement('canvas');
+  c.width = W * 2; c.height = H * 2; const x = c.getContext('2d'); x.scale(2, 2);
+  // el vídeo, retallat com a la pantalla (object-fit: cover) i en mirall, com el veu l'usuari
+  const vr = v.videoWidth / v.videoHeight, sr = W / H; let sw = v.videoWidth, sh = v.videoHeight, sx = 0, sy = 0;
+  if (vr > sr) { sw = sh * sr; sx = (v.videoWidth - sw) / 2; } else { sh = sw / sr; sy = (v.videoHeight - sh) / 2; }
+  x.save(); x.translate(W, 0); x.scale(-1, 1); x.drawImage(v, sx, sy, sw, sh, 0, 0, W, H); x.restore();
+  renderer.render(scene, camera); x.drawImage(gl, 0, 0, W, H);
+  x.fillStyle = '#000a'; x.fillRect(0, H - 46, W, 46); x.fillStyle = '#e9bc00'; x.font = 'bold 15px system-ui';
+  x.fillText('Museu del Suro · Palafrugell', 12, H - 26); x.fillStyle = '#fff'; x.font = '11px system-ui';
+  x.fillText('Imatge amb realitat augmentada · Natura Local', 12, H - 10);
+  const url = c.toDataURL('image/jpeg', 0.9); $('fotoimg').src = url; $('baixa').href = url; $('foto').style.display = 'flex';
+};
+$('tanca').onclick = () => { $('foto').style.display = 'none'; };
+</script>
+</body>
+</html>
