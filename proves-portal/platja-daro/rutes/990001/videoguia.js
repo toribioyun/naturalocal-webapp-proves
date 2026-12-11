@@ -74,6 +74,7 @@
 
   function setup() {
     VG = D.route.videoguia;
+    { const ui = NLM.cfg().lang; lang = VG.idiomes.some(i => i[0] === ui && i[2]) ? ui : 'ca'; } // idioma de l'app, si la guia el té
     document.body.classList.add('vg');
     // idiomes: [codi, nom, estat]; estat true = tota la guia, 'p' = només la presentació (demo, O-171), false = properament
     const etiq = (k, on) => !on ? 'Properament' : on === 'p' ? 'Mostra' : (k === lang ? 'Triat' : 'Tota la guia');
@@ -81,22 +82,26 @@
     ($('startBtn').closest('.cta') || $('startBtn')).insertAdjacentHTML('beforebegin', `
       <div class="vg-guide"><img src="media/${esc(VG.foto)}" alt=""><div><strong>Amb ${esc(VG.guia.toLowerCase())} de l'escola del castell</strong>
         <p>${POIS.filter(p => !isInfo(p)).length} parades. En arribar a cadascuna, t'ho explica en un vídeo.</p><span class="vg-ia">${esc(VG.avis)}</span></div></div>
-      <div class="vg-langs"><h2>Idioma de la guia</h2><div class="row">${langs}</div><p class="vg-lnote" id="vgLnote" hidden></p></div>
+      <div class="vg-langs"><h2>Idioma de la guia</h2><div class="row">${langs}</div><p class="vg-lnote" id="vgLnote" data-notr hidden></p></div>
       <button type="button" class="vg-intro" id="vgIntro">▶ Coneix ${esc(VG.guia.toLowerCase())}</button>`);
     const row = document.querySelector('.vg-langs .row');
-    row.onclick = e => { // tria d'idioma: canvia la presentació; les parades continuen en català a la demo
-      const b = e.target.closest('button'); if (!b || b.disabled) return;
-      lang = b.dataset.l;
-      row.querySelectorAll('button:not([disabled])').forEach(x => { x.setAttribute('aria-pressed', x === b); const it = VG.idiomes.find(i => i[0] === x.dataset.l); x.querySelector('small').textContent = etiq(it[0], it[2]); });
-      const it = VG.idiomes.find(i => i[0] === lang), note = $('vgLnote');
-      note.hidden = it[2] !== 'p';
-      const nom = {es: 'castellà', en: 'anglès', fr: 'francès'}[lang] || it[1];
-      const fetes = POIS.filter(p => p.videoIdiomes && p.videoIdiomes[lang]).map(p => p.name);
-      note.textContent = fetes.length
-        ? `Per a aquesta demostració, la presentació de la mestra i la parada «${fetes.join('», «')}» són en ${nom}. Les altres parades són en català; en una videoguia real, totes serien en ${nom}.`
-        : `Per a aquesta demostració, només la presentació de la mestra és en ${nom}. Les parades són en català; en una videoguia real, també serien en ${nom}.`;
-      log('Videoguia: idioma ' + lang);
+    // L'idioma de la guia és el de l'app (menú ☰ › Idioma, idiomes.js): en triar-lo aquí, la pàgina es torna a obrir
+    // amb els botons i els menús en aquell idioma, i la mestra hi parla on hi ha vídeo traduït (O-171).
+    row.onclick = e => {
+      const b = e.target.closest('button'); if (!b || b.disabled || b.dataset.l === lang) return;
+      log('Videoguia: idioma ' + b.dataset.l);
+      NLM.setCfg('lang', b.dataset.l); location.reload();
     };
+    const it = VG.idiomes.find(i => i[0] === lang), note = $('vgLnote');
+    if (it && it[2] === 'p') { // demo: què està traduït i què no, en l'idioma triat
+      const fetes = POIS.filter(p => p.videoIdiomes && p.videoIdiomes[lang]).map(p => NLM.T(p.name));
+      const q = fetes.map(n => (lang === 'en' ? '“' + n + '”' : '«' + n + '»')).join(', ');
+      note.textContent = {
+        es: `Esto es una demostración: solo están en castellano la presentación de la maestra${fetes.length ? ', la parada ' + q : ''} y los botones. Las demás paradas y los textos de la ruta siguen en catalán; en una videoguía real, todo estaría en castellano.`,
+        en: `This is a demo: only the teacher’s introduction${fetes.length ? ', the stop ' + q : ''} and the buttons are in English. The other stops and the route texts are still in Catalan; in a real video guide, everything would be in English.`,
+      }[lang] || '';
+      note.hidden = !note.textContent;
+    }
     $('vgIntro').onclick = () => { unlockAudio(); seenIntro = true; play(intro(), 'Presentació'); };
     $('startBtn').textContent = 'Comença la passejada';
     if (!D.route.url) $('fitxaLink').hidden = true; // the videoguide has no page on naturalocal.net yet

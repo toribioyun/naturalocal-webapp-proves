@@ -227,5 +227,5 @@ html:not([lang=ca]) .facts{grid-template-columns:repeat(2,1fr)} /* other languag
     };
   }
   const isDownloaded = id => !!get(DL, {})[id];
-  return {share, drive, init, heart, isFav, favs, toggle, cfg, T, markDownloaded, unmarkDownloaded, isDownloaded, downloads, open};
+  return {share, drive, init, heart, isFav, favs, toggle, cfg, setCfg, T, markDownloaded, unmarkDownloaded, isDownloaded, downloads, open};
 })();
