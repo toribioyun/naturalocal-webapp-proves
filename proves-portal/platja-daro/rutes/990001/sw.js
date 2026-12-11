@@ -2,7 +2,7 @@
 // Cache-first for everything in this folder. VERSION is set by portal/scripts/genera.py (hash of the app files).
 // App, data and map are always saved; media and ortho tiles (zoom ≤ 17) opened online are saved too
 // (nl-rutes), so the route keeps working if coverage is lost without having downloaded it.
-const VERSION = '2b212999fc';
+const VERSION = 'b973cb99fd';
 const SHELL = 'tpnlr990001-shell-' + VERSION;
 const ROUTES = 'tpnlr990001-media'; // media of downloaded routes (kept across app versions)
 const SHELL_FILES = ['./', 'index.html', 'app.js', 'videoguia.js', 'style.css', 'manifest.webmanifest', 'idiomes.js', 'menu.js',
