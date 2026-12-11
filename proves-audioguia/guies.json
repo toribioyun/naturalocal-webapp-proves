@@ -1,0 +1,43 @@
+{
+ "guies": [
+  {
+   "id": "castell-daro",
+   "nom": {
+    "ca": "El poble vell de Castell d'Aro",
+    "es": "El pueblo viejo de Castell d'Aro",
+    "en": "The old village of Castell d'Aro",
+    "fr": "Le vieux village de Castell d'Aro"
+   },
+   "subtitol": {
+    "ca": "Passejada de 300 m amb la mestra del castell",
+    "es": "Paseo de 300 m con la maestra del castillo",
+    "en": "A 300 m walk with the castle schoolteacher",
+    "fr": "Balade de 300 m avec l’institutrice du château"
+   },
+   "tipus": "exterior",
+   "lloc": "Castell d'Aro (Castell-Platja d'Aro)",
+   "portada": "guies/castell-daro/arxius/p2-0.jpg",
+   "punts": 4
+  },
+  {
+   "id": "museu-suro",
+   "nom": {
+    "ca": "El camí del suro",
+    "es": "El camino del corcho",
+    "en": "The path of cork",
+    "fr": "Le chemin du liège"
+   },
+   "subtitol": {
+    "ca": "Recorregut d’exemple en 7 punts, per a un museu",
+    "es": "Recorrido de ejemplo en 7 puntos, para un museo",
+    "en": "A sample 7-stop tour for a museum",
+    "fr": "Parcours d’exemple en 7 étapes, pour un musée"
+   },
+   "tipus": "interior",
+   "lloc": "Palafrugell",
+   "portada": "guies/museu-suro/arxius/p1-0.jpg",
+   "punts": 7
+  }
+ ],
+ "url": "https://toribioyun.github.io/naturalocal-webapp-proves/proves-audioguia/"
+}

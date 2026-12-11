@@ -1,0 +1,516 @@
+{
+ "id": "museu-suro",
+ "tipus": "interior",
+ "lloc": "Palafrugell",
+ "nom": {
+  "ca": "El camí del suro",
+  "es": "El camino del corcho",
+  "en": "The path of cork",
+  "fr": "Le chemin du liège"
+ },
+ "subtitol": {
+  "ca": "Recorregut d’exemple en 7 punts, per a un museu",
+  "es": "Recorrido de ejemplo en 7 puntos, para un museo",
+  "en": "A sample 7-stop tour for a museum",
+  "fr": "Parcours d’exemple en 7 étapes, pour un musée"
+ },
+ "demo_avis": {
+  "ca": "Demo de Natura Local amb el material del capítol 10 de la sèrie de vídeos. No és la guia del Museu del Suro ni l’ha revisada el museu."
+ },
+ "portada": "arxius/p1-0.jpg",
+ "portada_peu": "Il·lustració de recreació feta amb IA",
+ "idiomes": [
+  "ca",
+  "es",
+  "en",
+  "fr"
+ ],
+ "idiomes_audio": [
+  "ca"
+ ],
+ "avis_ia": {
+  "ca": "L’avi i en Jan són inventats. Les veus són sintètiques (IA) i les il·lustracions marcades són recreacions fetes amb IA."
+ },
+ "punts": [
+  {
+   "n": 1,
+   "id": "suro-1",
+   "titol": {
+    "ca": "L'arbre que es pela",
+    "es": "El árbol que se pela",
+    "en": "The tree that is stripped",
+    "fr": "L'arbre qu'on écorce"
+   },
+   "durada": 26,
+   "audio": {
+    "ca": "arxius/p1.m4a"
+   },
+   "text": {
+    "ca": [
+     {
+      "veu": "Narradora",
+      "text": "Estiu de l'any mil vuit-cents vuitanta-tres. Al bosc de sota el mas, entre les sureres, se sent el cop d'una destral."
+     },
+     {
+      "veu": "En Jan",
+      "text": "Avi! Que la tallareu, aquesta alzina?"
+     },
+     {
+      "veu": "L'avi",
+      "text": "No, Jan. Aquest arbre no es talla. Es pela."
+     },
+     {
+      "veu": "En Jan",
+      "text": "Es pela? Com una taronja?"
+     },
+     {
+      "veu": "Narradora",
+      "text": "L'avi i el nét són inventats. El suro, i l'època d'or que aquells anys vivia Palafrugell, no."
+     }
+    ]
+   },
+   "imatges": [
+    {
+     "src": "arxius/p1-0.jpg",
+     "peu": "Il·lustració de recreació feta amb IA",
+     "credit": "",
+     "ia": true
+    },
+    {
+     "src": "arxius/p1-1.jpg",
+     "peu": "Il·lustració de recreació feta amb IA",
+     "credit": "",
+     "ia": true
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "id": "suro-2",
+   "titol": {
+    "ca": "L'alzina surera",
+    "es": "El alcornoque",
+    "en": "The cork oak",
+    "fr": "Le chêne-liège"
+   },
+   "durada": 29,
+   "audio": {
+    "ca": "arxius/p2.m4a"
+   },
+   "text": {
+    "ca": [
+     {
+      "veu": "Narradora",
+      "text": "L'alzina surera és un arbre de la Mediterrània occidental. Vol terres àcides, no calcàries, i hiverns suaus: no aguanta bé les gelades."
+     },
+     {
+      "veu": "Narradora",
+      "text": "A Catalunya, les suredes són sobretot al nord-est: a l'Albera, a les Gavarres, a la Selva, i a les serres de la costa fins al Maresme i el Vallès Oriental."
+     },
+     {
+      "veu": "Narradora",
+      "text": "El suro és la part de fora de l'escorça: un teixit que no deixa passar l'aigua. El fa una capa viva que hi ha a sota."
+     }
+    ]
+   },
+   "imatges": [
+    {
+     "src": "arxius/p2-0.jpg",
+     "peu": "",
+     "credit": "Foto: Krzysztof Ziarnek, Kenraiz · CC BY-SA 4.0 · Wikimedia Commons",
+     "ia": false
+    },
+    {
+     "src": "arxius/p2-1.jpg",
+     "peu": "Esquema o mapa fet per Natura Local",
+     "credit": "",
+     "ia": false
+    },
+    {
+     "src": "arxius/p2-2.jpg",
+     "peu": "Esquema o mapa fet per Natura Local",
+     "credit": "",
+     "ia": false
+    }
+   ],
+   "ra": {
+    "glb": "arxius/tronc-surera.glb",
+    "orbit": "45deg 60deg auto",
+    "titol": {
+     "ca": "Dins el tronc d'una surera",
+     "es": "Dentro del tronco de un alcornoque",
+     "en": "Inside a cork oak trunk",
+     "fr": "Dans le tronc d'un chêne-liège"
+    },
+    "avis": {
+     "ca": "Tall esquemàtic de mig metre: la fusta (clar), la mare, que és la capa viva (verd), i el suro (marró). A dalt, l’escorça vella sense pelar. Gruixos aproximats."
+    }
+   }
+  },
+  {
+   "n": 3,
+   "id": "suro-3",
+   "titol": {
+    "ca": "La pela",
+    "es": "El descorche",
+    "en": "Stripping the cork",
+    "fr": "L'écorçage"
+   },
+   "durada": 58,
+   "audio": {
+    "ca": "arxius/p3.m4a"
+   },
+   "text": {
+    "ca": [
+     {
+      "veu": "Narradora",
+      "text": "És el primer estiu que en Jan acompanya l'avi a pelar. L'avi fa un tall a dalt, al voltant del tronc, i un altre de dalt a baix, amb molt de compte."
+     },
+     {
+      "veu": "L'avi",
+      "text": "Mira: el tall ha de passar el suro, i prou. A sota hi ha la mare. Si la fereixes, l'arbre hi fa mal suro, o ja no en fa."
+     },
+     {
+      "veu": "Narradora",
+      "text": "En Jan l'ajuda a fer palanca amb el mànec de la destral, i se'n desenganxa una planxa sencera de suro: una panna."
+     },
+     {
+      "veu": "L'avi",
+      "text": "A poc a poc, Jan, que no toquis la mare!"
+     },
+     {
+      "veu": "En Jan",
+      "text": "I ara l'arbre es queda sense roba!"
+     },
+     {
+      "veu": "L'avi",
+      "text": "Ja se'n tornarà a fer."
+     },
+     {
+      "veu": "En Jan",
+      "text": "I quan la tornareu a pelar?"
+     },
+     {
+      "veu": "L'avi",
+      "text": "Quan tu ja siguis un home. Entre pela i pela passen una dotzena d'anys, o més."
+     },
+     {
+      "veu": "En Jan",
+      "text": "Avi, i aquesta d'aquí? Té l'escorça tota esquerdada."
+     },
+     {
+      "veu": "L'avi",
+      "text": "Aquesta no l'han pelada mai. El primer suro que fa l'arbre es diu pelagrí, i no serveix per fer taps."
+     }
+    ]
+   },
+   "imatges": [
+    {
+     "src": "arxius/p3-0.jpg",
+     "peu": "Il·lustració de recreació feta amb IA",
+     "credit": "",
+     "ia": true
+    },
+    {
+     "src": "arxius/p3-1.jpg",
+     "peu": "Il·lustració de recreació feta amb IA",
+     "credit": "",
+     "ia": true
+    },
+    {
+     "src": "arxius/p3-2.jpg",
+     "peu": "Il·lustració de recreació feta amb IA",
+     "credit": "",
+     "ia": true
+    }
+   ],
+   "video": {
+    "src": "arxius/p3.mp4",
+    "poster": "arxius/p3-0.jpg",
+    "vertical": false,
+    "peu": {
+     "ca": "Fragment del vídeo «El suro: l’arbre que es pela» (Natura Local), amb subtítols. Il·lustracions fetes amb IA."
+    }
+   }
+  },
+  {
+   "n": 4,
+   "id": "suro-4",
+   "titol": {
+    "ca": "El suro torna a créixer",
+    "es": "El corcho vuelve a crecer",
+    "en": "The cork grows back",
+    "fr": "Le liège repousse"
+   },
+   "durada": 38,
+   "audio": {
+    "ca": "arxius/p4.m4a"
+   },
+   "text": {
+    "ca": [
+     {
+      "veu": "Narradora",
+      "text": "Quan es pela, l'arbre en torna a fer. Per això, per treure'n el suro, no cal tallar l'arbre: es pela, un cop i un altre."
+     },
+     {
+      "veu": "Narradora",
+      "text": "El primer cop no es pela fins que l'arbre ja té unes quantes dècades. Aquest primer suro, el pelagrí, no serveix per fer taps: es tritura."
+     },
+     {
+      "veu": "Narradora",
+      "text": "Es pela al juny i al juliol, quan l'arbre creix. Fora d'aquesta època, el suro s'arrenca malament, i es pot ferir l'arbre."
+     },
+     {
+      "veu": "Narradora",
+      "text": "Pelar és un ofici de gent experta. I a Catalunya, el mil nou-cents vuitanta-vuit, la Generalitat va aprovar una norma per regular la pela."
+     }
+    ]
+   },
+   "imatges": [
+    {
+     "src": "arxius/p4-0.jpg",
+     "peu": "Esquema o mapa fet per Natura Local",
+     "credit": "",
+     "ia": false
+    },
+    {
+     "src": "arxius/p4-1.jpg",
+     "peu": "",
+     "credit": "Foto: gailhampshire from Cradley, Malvern, U.K · CC BY 2.0 · Wikimedia Commons",
+     "ia": false
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "id": "suro-5",
+   "titol": {
+    "ca": "El suro i el foc",
+    "es": "El corcho y el fuego",
+    "en": "Cork and fire",
+    "fr": "Le liège et le feu"
+   },
+   "durada": 33,
+   "audio": {
+    "ca": "arxius/p5.m4a"
+   },
+   "text": {
+    "ca": [
+     {
+      "veu": "En Jan",
+      "text": "Avi, i per què aquest arbre porta una escorça tan gruixuda?"
+     },
+     {
+      "veu": "L'avi",
+      "text": "Diuen que el protegeix del foc. Quan el bosc crema, la surera es queda negra, però al cap de poc torna a treure brots."
+     },
+     {
+      "veu": "Narradora",
+      "text": "És cert: el suro protegeix el tronc de la calor. En un incendi, la surera pot perdre les fulles i els branquillons, però no el tronc ni les branques, i després rebrota, fins i tot de dalt de la copa."
+     },
+     {
+      "veu": "Narradora",
+      "text": "Però una surera pelada de poc no té aquesta protecció, i el foc la pot matar."
+     }
+    ]
+   },
+   "imatges": [
+    {
+     "src": "arxius/p5-0.jpg",
+     "peu": "Il·lustració de recreació feta amb IA",
+     "credit": "",
+     "ia": true
+    },
+    {
+     "src": "arxius/p5-1.jpg",
+     "peu": "Esquema o mapa fet per Natura Local",
+     "credit": "",
+     "ia": false
+    },
+    {
+     "src": "arxius/p5-2.jpg",
+     "peu": "Esquema o mapa fet per Natura Local",
+     "credit": "",
+     "ia": false
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "id": "suro-6",
+   "titol": {
+    "ca": "L'època d'or del tap",
+    "es": "La época dorada del tapón",
+    "en": "The golden age of the cork stopper",
+    "fr": "L'âge d'or du bouchon"
+   },
+   "durada": 84,
+   "audio": {
+    "ca": "arxius/p6.m4a"
+   },
+   "text": {
+    "ca": [
+     {
+      "veu": "Narradora",
+      "text": "A la tarda, carreguen les pannes al carro i les porten al pati del mas, on les apilen perquè s'assequin."
+     },
+     {
+      "veu": "En Jan",
+      "text": "I què en farem, de tant de suro?"
+     },
+     {
+      "veu": "L'avi",
+      "text": "El vendrem a un fabricant de taps de la vila. Les vinyes se'ns moren, Jan. Però el suro, ara, es paga bé."
+     },
+     {
+      "veu": "En Jan",
+      "text": "Taps? I tants taps fan falta?"
+     },
+     {
+      "veu": "L'avi",
+      "text": "Moltíssims. I molts se'n van lluny: a França, i encara més enllà."
+     },
+     {
+      "veu": "En Jan",
+      "text": "I com es fan, els taps?"
+     },
+     {
+      "veu": "L'avi",
+      "text": "Quan jo era petit, els feien tots a mà, a casa o en petits obradors. Ara ja n'hi ha que tenen màquines."
+     },
+     {
+      "veu": "Narradora",
+      "text": "És cert. El tap de suro havia arribat a les comarques de Girona al segle divuit, des del Rosselló i el Vallespir, i va arrelar a les suredes de l'Albera, de les Gavarres i de la costa."
+     },
+     {
+      "veu": "Narradora",
+      "text": "Era una indústria per vendre fora: taps per al vi, i també per al xampany."
+     },
+     {
+      "veu": "Narradora",
+      "text": "Cap al mil vuit-cents cinquanta van arribar les primeres màquines. Però a Catalunya, en plena època d'or, molts taps encara es feien a mà."
+     },
+     {
+      "veu": "Narradora",
+      "text": "Aquesta època d'or del tap de suro havia començat cap al mil vuit-cents vuitanta, a Palafrugell, a Sant Feliu de Guíxols i a Palamós. Aquell estiu del mil vuit-cents vuitanta-tres, tot just començava. Anys més tard, la Primera Guerra Mundial va donar un cop molt fort a la indústria del suro."
+     }
+    ]
+   },
+   "imatges": [
+    {
+     "src": "arxius/p6-0.jpg",
+     "peu": "Il·lustració de recreació feta amb IA",
+     "credit": "",
+     "ia": true
+    },
+    {
+     "src": "arxius/p6-1.jpg",
+     "peu": "Il·lustració de recreació feta amb IA",
+     "credit": "",
+     "ia": true
+    },
+    {
+     "src": "arxius/p6-2.jpg",
+     "peu": "Esquema o mapa fet per Natura Local",
+     "credit": "",
+     "ia": false
+    },
+    {
+     "src": "arxius/p6-3.jpg",
+     "peu": "",
+     "credit": "Foto: Hudson C. S. de Souza · CC BY-SA 4.0 · Wikimedia Commons",
+     "ia": false
+    },
+    {
+     "src": "arxius/p6-4.jpg",
+     "peu": "Esquema o mapa fet per Natura Local",
+     "credit": "",
+     "ia": false
+    }
+   ],
+   "ra": {
+    "glb": "arxius/tap-suro.glb",
+    "titol": {
+     "ca": "Un tap de suro a mida real",
+     "es": "Un tapón de corcho a tamaño real",
+     "en": "A life-size cork stopper",
+     "fr": "Un bouchon de liège grandeur nature"
+    },
+    "avis": {
+     "ca": "Tap de 45 mm, a mida real: posa’l damunt la taula, al costat d’una ampolla."
+    }
+   }
+  },
+  {
+   "n": 7,
+   "id": "suro-7",
+   "titol": {
+    "ca": "De la fàbrica al museu",
+    "es": "De la fábrica al museo",
+    "en": "From factory to museum",
+    "fr": "De l'usine au musée"
+   },
+   "durada": 48,
+   "audio": {
+    "ca": "arxius/p7.m4a"
+   },
+   "text": {
+    "ca": [
+     {
+      "veu": "Narradora",
+      "text": "Nou anys més tard, el mil vuit-cents noranta-dos, es va inaugurar el carrilet de Sant Feliu de Guíxols a Girona, que va ajudar molt la indústria del suro."
+     },
+     {
+      "veu": "Narradora",
+      "text": "El mil nou-cents, a Palafrugell, es va fundar l'empresa Miquel, Vincke i Meyer, que, amb el canvi de segle, va ser capdavantera a l'hora de fer taps amb màquines."
+     },
+     {
+      "veu": "Narradora",
+      "text": "La seva fàbrica, Can Mario, aixecada cap al mil nou-cents, és avui la seu del Museu del Suro, i encara conserva la torre dipòsit de l'aigua."
+     },
+     {
+      "veu": "Narradora",
+      "text": "El museu explica tot el camí del suro: el bosc, la pela, el transport, la fàbrica de taps i la venda."
+     },
+     {
+      "veu": "Narradora",
+      "text": "Avui, els taps de vi i de cava són el producte de més valor del suro. La resta es fa servir per fer aglomerats i aïllants."
+     }
+    ]
+   },
+   "imatges": [
+    {
+     "src": "arxius/p7-0.jpg",
+     "peu": "Esquema o mapa fet per Natura Local",
+     "credit": "",
+     "ia": false
+    },
+    {
+     "src": "arxius/p7-1.jpg",
+     "peu": "",
+     "credit": "Foto: Fpvc · CC BY-SA 3.0 · Wikimedia Commons",
+     "ia": false
+    },
+    {
+     "src": "arxius/p7-2.jpg",
+     "peu": "",
+     "credit": "Foto: Natura Local",
+     "ia": false
+    },
+    {
+     "src": "arxius/p7-3.jpg",
+     "peu": "",
+     "credit": "Foto: Vyacheslav Argenberg · CC BY 4.0 · Wikimedia Commons",
+     "ia": false
+    }
+   ]
+  }
+ ],
+ "credits": [
+  "Guió: Natura Local, capítol 10 «El suro: l’arbre que es pela», revisat amb dues fonts per fet",
+  "Veus sintètiques: ElevenLabs. Il·lustracions de recreació: Gemini (IA)",
+  "Fotos: Wikimedia Commons (autors i llicències a cada foto) i Natura Local"
+ ],
+ "mb_audio": 6.4,
+ "mb_video": 9.9
+}

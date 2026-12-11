@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#322820">
+<title>Natura Local · Audioguia (demo)</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="appbar">
+  <button id="back" class="ico" aria-label="Enrere" hidden>‹</button>
+  <img src="logo.svg" alt="Natura Local" class="logo">
+  <span class="proto">Demo</span>
+  <button id="langBtn" class="lang" hidden>CA</button>
+</header>
+
+<!-- Inici sense guia: les guies de la demo i els QR -->
+<main id="vHome" class="view" hidden>
+  <h1 data-t="homeTitle"></h1>
+  <p class="muted" data-t="homeIntro"></p>
+  <div id="homeList" class="cards"></div>
+  <details class="box"><summary data-t="qrTitle"></summary><p class="muted small" data-t="qrIntro"></p><div id="qrList" class="qrs"></div></details>
+</main>
+
+<!-- Portada de la guia: idioma, auriculars, descàrrega -->
+<main id="vStart" class="view" hidden>
+  <div class="hero"><img id="stImg" alt=""><div class="hero-txt"><small id="stLloc"></small><h1 id="stNom"></h1><p id="stSub"></p></div><span id="stPeu" class="hero-peu"></span></div>
+  <section class="pad">
+    <p id="stDemo" class="miss" hidden></p>
+    <h2 class="sec" data-t="chooseLang"></h2>
+    <div id="langs" class="langs"></div>
+    <p id="langNote" class="hint" hidden></p>
+    <h2 class="sec" data-t="howListen"></h2>
+    <ul class="listen">
+      <li><b>🎧</b><span data-t="listen1"></span></li>
+      <li><b>🔌</b><span data-t="listen2"></span></li>
+      <li><b>🔈</b><span data-t="listen3"></span></li>
+    </ul>
+    <button id="startBtn" class="primary big" data-t="start"></button>
+    <button id="dlBtn" class="big dl"></button>
+    <p id="dlState" class="cta-note"></p>
+    <div class="bar"><i id="dlBar"></i></div>
+    <p id="stIa" class="small muted"></p>
+  </section>
+</main>
+
+<!-- Guia: teclat, llista, mapa -->
+<main id="vGuide" class="view" hidden>
+  <div class="tabs" role="tablist">
+    <button data-tab="pad" role="tab" data-t="tabPad"></button>
+    <button data-tab="list" role="tab" data-t="tabList"></button>
+    <button data-tab="map" role="tab" data-t="tabMap" id="tabMap"></button>
+  </div>
+  <section id="tPad" class="pad tab">
+    <p class="muted center" data-t="padHint"></p>
+    <div class="display"><span id="padNum">–</span><small id="padName"></small></div>
+    <div class="keypad" id="keypad"></div>
+  </section>
+  <section id="tList" class="tab" hidden><ol id="pList" class="plist"></ol>
+    <details class="box pad-in"><summary data-t="credits"></summary><ul id="credits" class="small muted"></ul></details>
+  </section>
+  <section id="tMap" class="tab" hidden><div id="map"></div><p class="small muted pad-in" data-t="mapNote"></p></section>
+</main>
+
+<!-- Punt -->
+<main id="vPoint" class="view" hidden>
+  <div class="gallery" id="gal"></div>
+  <div class="pad">
+    <div class="ptitle"><span class="pnum" id="ptNum"></span><h1 id="ptTitle"></h1></div>
+    <div class="actions" id="ptActions"></div>
+    <div id="ptVideo" class="videobox" hidden></div>
+    <div id="ptRa" class="rabox" hidden></div>
+    <div id="ptText" class="transcript" hidden></div>
+    <div class="nav2"><button id="prevBtn" data-t="prev"></button><button id="nextBtn" class="primary" data-t="next"></button></div>
+  </div>
+</main>
+
+<!-- Reproductor fix a baix -->
+<div id="player" class="player" hidden>
+  <button id="plPlay" class="play" aria-label="Play">▶</button>
+  <div class="plmid">
+    <b id="plTitle"></b>
+    <input id="plSeek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Posició">
+    <div class="pltime"><span id="plCur">0:00</span><span id="plDur">0:00</span></div>
+  </div>
+  <div class="plside">
+    <button id="plBack" aria-label="-10 s">↺10</button>
+    <button id="plRate" aria-label="Velocitat">1×</button>
+  </div>
+</div>
+<audio id="audio" preload="metadata" playsinline></audio>
+
+<div id="langSheet" class="sheet" hidden><div class="sheet-in"><h2 data-t="chooseLang"></h2><div id="langs2" class="langs"></div><button id="langClose" data-t="close"></button></div></div>
+<script src="app.js"></script>
+</body>
+</html>

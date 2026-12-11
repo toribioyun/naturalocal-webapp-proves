@@ -1,0 +1,437 @@
+{
+ "id": "castell-daro",
+ "tipus": "exterior",
+ "lloc": "Castell d'Aro (Castell-Platja d'Aro)",
+ "nom": {
+  "ca": "El poble vell de Castell d'Aro",
+  "es": "El pueblo viejo de Castell d'Aro",
+  "en": "The old village of Castell d'Aro",
+  "fr": "Le vieux village de Castell d'Aro"
+ },
+ "subtitol": {
+  "ca": "Passejada de 300 m amb la mestra del castell",
+  "es": "Paseo de 300 m con la maestra del castillo",
+  "en": "A 300 m walk with the castle schoolteacher",
+  "fr": "Balade de 300 m avec l’institutrice du château"
+ },
+ "portada": "arxius/p2-0.jpg",
+ "portada_peu": "Foto: Wikiaps · Wikimedia Commons · CC BY-SA 3.0 es",
+ "idiomes": [
+  "ca",
+  "es",
+  "en",
+  "fr"
+ ],
+ "idiomes_audio": [
+  "ca"
+ ],
+ "avis_ia": {
+  "ca": "La mestra és un personatge inventat; la imatge i la veu estan creades amb IA. Les il·lustracions marcades són recreacions."
+ },
+ "ruta": [
+  [
+   41.81391,
+   3.03123
+  ],
+  [
+   41.815,
+   3.03047
+  ],
+  [
+   41.81521,
+   3.03038
+  ],
+  [
+   41.81474,
+   3.02948
+  ]
+ ],
+ "punts": [
+  {
+   "n": 1,
+   "id": "presentacio",
+   "titol": {
+    "ca": "Benvinguda: la mestra del castell",
+    "es": "Bienvenida: la maestra del castillo",
+    "en": "Welcome: the castle schoolteacher",
+    "fr": "Bienvenue : l’institutrice du château"
+   },
+   "durada": 23,
+   "audio": {
+    "ca": "arxius/p1.m4a"
+   },
+   "text": {
+    "ca": [
+     {
+      "veu": "La mestra",
+      "text": "Bon dia i benvinguts a Castell d'Aro. Jo soc la mestra. Durant anys, l'escola del poble va ser aquí dins, al castell, i jo hi feia classe. Avui us faré de guia. Seran tres parades curtes, i a cadascuna us demanaré que mireu una cosa que gairebé ningú no veu. Quan us ho digui, aixequeu el cap de la pantalla. Comencem?"
+     }
+    ]
+   },
+   "imatges": [
+    {
+     "src": "arxius/p1-0.jpg",
+     "peu": "",
+     "credit": "",
+     "ia": true
+    }
+   ],
+   "pos": [
+    41.81391,
+    3.03123
+   ],
+   "video": {
+    "src": "arxius/p1.mp4",
+    "poster": "arxius/p1-0.jpg",
+    "vertical": true,
+    "peu": {
+     "ca": "Videoguia: la mestra, personatge i veu creats amb IA"
+    }
+   }
+  },
+  {
+   "n": 2,
+   "id": "castell",
+   "titol": {
+    "ca": "El castell de Benedormiens",
+    "es": "El castillo de Benedormiens",
+    "en": "Benedormiens Castle",
+    "fr": "Le château de Benedormiens"
+   },
+   "durada": 65,
+   "audio": {
+    "ca": "arxius/p2.m4a"
+   },
+   "text": {
+    "ca": [
+     {
+      "veu": "La mestra",
+      "text": "Aquest castell té nom de migdiada: Benedormiens. Així surt escrit l'any 1041, el primer cop que algú en parla."
+     },
+     {
+      "veu": "La mestra",
+      "text": "Mireu a terra, al costat de la passarel·la. Aquesta rasa és el fossat, tallat a la roca: fins a sis metres d'ample i tres de fons."
+     },
+     {
+      "veu": "La mestra",
+      "text": "El travessareu pel mateix lloc on hi havia el pont medieval."
+     },
+     {
+      "veu": "La mestra",
+      "text": "Ara mireu el mur. Hi ha cinc escletxes estretes: són espitlleres, i vigilen el camí de la porta. Qui volia entrar havia de passar per davant."
+     },
+     {
+      "veu": "La mestra",
+      "text": "Aquest castell ha estat a punt de desaparèixer dues vegades."
+     },
+     {
+      "veu": "La mestra",
+      "text": "El 1879 un miner hi guardava dinamita; hi va haver un incendi i va esclatar."
+     },
+     {
+      "veu": "La mestra",
+      "text": "I el 1965 el volien enderrocar per fer-hi una plaça. Una carta de Lluís Esteva, enviada a temps, el va salvar."
+     },
+     {
+      "veu": "La mestra",
+      "text": "Jo, d'aquí, en recordo els pupitres. I el calabós, que també era aquí dins."
+     }
+    ]
+   },
+   "imatges": [
+    {
+     "src": "arxius/p2-0.jpg",
+     "peu": "",
+     "credit": "Foto: Wikiaps · Wikimedia Commons · CC BY-SA 3.0 es",
+     "ia": false
+    },
+    {
+     "src": "arxius/p2-1.jpg",
+     "peu": "",
+     "credit": "Foto: Wikiaps · CC BY-SA 3.0 es · Wikimedia Commons",
+     "ia": false
+    },
+    {
+     "src": "arxius/p2-2.jpg",
+     "peu": "",
+     "credit": "Foto: Wikiaps · CC BY-SA 3.0 es · Wikimedia Commons",
+     "ia": false
+    },
+    {
+     "src": "arxius/p2-3.jpg",
+     "peu": "Recreació feta amb IA",
+     "credit": "",
+     "ia": true
+    },
+    {
+     "src": "arxius/p2-4.jpg",
+     "peu": "Recreació feta amb IA",
+     "credit": "",
+     "ia": true
+    },
+    {
+     "src": "arxius/p2-5.jpg",
+     "peu": "",
+     "credit": "Foto: Wikiaps · CC BY-SA 3.0 es · Wikimedia Commons",
+     "ia": false
+    },
+    {
+     "src": "arxius/p2-6.jpg",
+     "peu": "Recreació feta amb IA",
+     "credit": "",
+     "ia": true
+    },
+    {
+     "src": "arxius/p2-7.jpg",
+     "peu": "",
+     "credit": "Foto: Wikiaps · CC BY-SA 3.0 es · Wikimedia Commons",
+     "ia": false
+    },
+    {
+     "src": "arxius/p2-8.jpg",
+     "peu": "Recreació feta amb IA",
+     "credit": "",
+     "ia": true
+    }
+   ],
+   "pos": [
+    41.815,
+    3.03047
+   ],
+   "video": {
+    "src": "arxius/p2.mp4",
+    "poster": "arxius/p2-0.jpg",
+    "vertical": true,
+    "peu": {
+     "ca": "Videoguia: la mestra, personatge i veu creats amb IA"
+    }
+   },
+   "ra": {
+    "glb": "arxius/castell-esquematic.glb",
+    "orbit": "20deg 60deg auto",
+    "titol": {
+     "ca": "Un castell de recinte en 3D",
+     "es": "Un castillo de recinto en 3D",
+     "en": "A walled castle in 3D",
+     "fr": "Un château fort en 3D"
+    },
+    "avis": {
+     "ca": "Maqueta esquemàtica feta per a la demo: no és la reconstrucció del castell de Benedormiens. Al producte, la faria un modelador a partir de les fonts i amb la validació de l'ajuntament."
+    }
+   }
+  },
+  {
+   "n": 3,
+   "id": "esglesia",
+   "titol": {
+    "ca": "L'església de Santa Maria",
+    "es": "La iglesia de Santa María",
+    "en": "The church of Santa Maria",
+    "fr": "L’église Santa Maria"
+   },
+   "durada": 63,
+   "audio": {
+    "ca": "arxius/p3.m4a"
+   },
+   "text": {
+    "ca": [
+     {
+      "veu": "La mestra",
+      "text": "Gireu-vos. L'església i el castell es toquen, i no és casualitat:"
+     },
+     {
+      "veu": "La mestra",
+      "text": "aquí hi va haver primer la capella del castell, fa més de nou-cents anys. Sembla que el fossat fins i tot feia una volta per encerclar-la."
+     },
+     {
+      "veu": "La mestra",
+      "text": "D'aquella capella romànica no en queda res. L'església que veieu es va aixecar al seu lloc fa uns quatre-cents anys."
+     },
+     {
+      "veu": "La mestra",
+      "text": "Busqueu la data sobre la porta: 1784. És l'any de la façana."
+     },
+     {
+      "veu": "La mestra",
+      "text": "I a dalt de tot, per sobre de les voltes, hi ha unes golfes ventilades, afegides més tard."
+     },
+     {
+      "veu": "La mestra",
+      "text": "I a llevant del castell hi havia el cementiri del poble, fins a finals del segle XIX. L'any 1999 s'hi va excavar i van sortir onze enterraments intactes. I, entre la terra remenada, medalles i rosaris."
+     },
+     {
+      "veu": "La mestra",
+      "text": "I la dinamita del miner, us en recordeu? Aquí també va fer mal:"
+     },
+     {
+      "veu": "La mestra",
+      "text": "va malmetre alguna de les capelles laterals de l'església."
+     }
+    ]
+   },
+   "imatges": [
+    {
+     "src": "arxius/p3-0.jpg",
+     "peu": "",
+     "credit": "Foto: Wikiaps · Wikimedia Commons · CC BY-SA 3.0 es",
+     "ia": false
+    },
+    {
+     "src": "arxius/p3-1.jpg",
+     "peu": "",
+     "credit": "Foto: Wikiaps · CC BY-SA 3.0 es · Wikimedia Commons",
+     "ia": false
+    },
+    {
+     "src": "arxius/p3-2.jpg",
+     "peu": "Recreació feta amb IA",
+     "credit": "",
+     "ia": true
+    },
+    {
+     "src": "arxius/p3-3.jpg",
+     "peu": "",
+     "credit": "Foto: Wikiaps · CC BY-SA 3.0 es · Wikimedia Commons",
+     "ia": false
+    },
+    {
+     "src": "arxius/p3-4.jpg",
+     "peu": "",
+     "credit": "Foto: Wikiaps · CC BY-SA 3.0 es · Wikimedia Commons",
+     "ia": false
+    },
+    {
+     "src": "arxius/p3-5.jpg",
+     "peu": "",
+     "credit": "Foto: Wikiaps · CC BY-SA 3.0 es · Wikimedia Commons",
+     "ia": false
+    },
+    {
+     "src": "arxius/p3-6.jpg",
+     "peu": "Recreació feta amb IA",
+     "credit": "",
+     "ia": true
+    },
+    {
+     "src": "arxius/p3-7.jpg",
+     "peu": "Recreació feta amb IA",
+     "credit": "",
+     "ia": true
+    }
+   ],
+   "pos": [
+    41.81521,
+    3.03038
+   ],
+   "video": {
+    "src": "arxius/p3.mp4",
+    "poster": "arxius/p3-0.jpg",
+    "vertical": true,
+    "peu": {
+     "ca": "Videoguia: la mestra, personatge i veu creats amb IA"
+    }
+   }
+  },
+  {
+   "n": 4,
+   "id": "creu",
+   "titol": {
+    "ca": "La creu de terme",
+    "es": "La cruz de término",
+    "en": "The boundary cross",
+    "fr": "La croix de chemin"
+   },
+   "durada": 69,
+   "audio": {
+    "ca": "arxius/p4.m4a"
+   },
+   "text": {
+    "ca": [
+     {
+      "veu": "La mestra",
+      "text": "Última parada: la creu de terme, a ponent del poble vell."
+     },
+     {
+      "veu": "La mestra",
+      "text": "Sembla que és dels segles setze o disset, i té més vides que un gat."
+     },
+     {
+      "veu": "La mestra",
+      "text": "El 1936 la van tirar a terra. En Pere Calvet en va recollir els trossos i els va enterrar."
+     },
+     {
+      "veu": "La mestra",
+      "text": "Acabada la guerra, el 1939, la creu es va tornar a aixecar. I més endavant va tornar a caure, aquesta vegada per accident, i la van haver d'aixecar un altre cop."
+     },
+     {
+      "veu": "La mestra",
+      "text": "Alceu la vista. A dalt, d'una banda hi ha el Crist i de l'altra la Mare de Déu. I just a sota, al capitell, hi ha unes fulles que semblen de card, una cara, i una bestiola que sembla una rata penada. La trobeu?"
+     },
+     {
+      "veu": "La mestra",
+      "text": "I ara mireu a terra. Avui hi ha tres graons,"
+     },
+     {
+      "veu": "La mestra",
+      "text": "però n'hi havia cinc: el carrer ha anat pujant i se n'ha menjat dos."
+     },
+     {
+      "veu": "La mestra",
+      "text": "Aquí s'acaba la passejada. Gràcies per acompanyar-me. I ja ho sabeu: a Castell d'Aro, mireu sempre una mica més amunt i una mica més avall."
+     }
+    ]
+   },
+   "imatges": [
+    {
+     "src": "arxius/p4-0.jpg",
+     "peu": "",
+     "credit": "Foto: Wikiaps · Wikimedia Commons · CC BY-SA 3.0 es",
+     "ia": false
+    },
+    {
+     "src": "arxius/p4-1.jpg",
+     "peu": "",
+     "credit": "Foto: Wikiaps · CC BY-SA 3.0 es · Wikimedia Commons",
+     "ia": false
+    },
+    {
+     "src": "arxius/p4-2.jpg",
+     "peu": "",
+     "credit": "Foto de 1917: Josep Salvany i Blanch · domini públic · Biblioteca de Catalunya",
+     "ia": false
+    },
+    {
+     "src": "arxius/p4-3.jpg",
+     "peu": "Recreació feta amb IA",
+     "credit": "",
+     "ia": true
+    },
+    {
+     "src": "arxius/p4-4.jpg",
+     "peu": "",
+     "credit": "Foto: Wikiaps · CC BY-SA 3.0 es · Wikimedia Commons",
+     "ia": false
+    }
+   ],
+   "pos": [
+    41.81474,
+    3.02948
+   ],
+   "video": {
+    "src": "arxius/p4.mp4",
+    "poster": "arxius/p4-0.jpg",
+    "vertical": true,
+    "peu": {
+     "ca": "Videoguia: la mestra, personatge i veu creats amb IA"
+    }
+   }
+  }
+ ],
+ "credits": [
+  "Guió: Natura Local, amb fonts documentals (pendent de validar amb l’ajuntament)",
+  "Fotos: Wikiaps, Wikimedia Commons (CC BY-SA 3.0 es); Josep Salvany i Blanch, 1917 (domini públic, Biblioteca de Catalunya)",
+  "Personatge, veu i il·lustracions de recreació: creats amb IA"
+ ],
+ "mb_audio": 5.4,
+ "mb_video": 28.8
+}
